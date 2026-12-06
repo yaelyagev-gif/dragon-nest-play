@@ -10,7 +10,7 @@ import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.5-test";
+const BUILD = "0.2.6-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);
@@ -440,7 +440,7 @@ function openSettings() {
   const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); if (key === "haptics" && st[key]) buzz("tap"); }; box.append(l); };
   box.append(button(`${S.hatchlings}`, "alt wide", () => { app.querySelector(".scrim")?.remove(); renderCollection(); }));
   opt("haptics", S.haptics);
-  box.append(button(S.ftueReplay, "alt wide", () => { delete save.seenTips.ftue; delete save.seenTips.rules; persist(); track("tutorial_replay", {}); app.querySelector(".scrim")?.remove(); startLevel(1); }));
+  box.append(button(S.ftueReplay, "alt wide", () => { delete save.seenTips.ftue; persist(); track("tutorial_replay", {}); app.querySelector(".scrim")?.remove(); startLevel(1); }));
   opt("reducedMotion", S.reducedMotion);
   box.append($(`<p class="note">${S.languageNote}</p>`));
   if (st.testTools) {
@@ -474,7 +474,7 @@ function startLevel(num) {
   for (const gi of L.givens) { G.cells[gi] = PIECE; G.meta[gi] = "given"; }
   track("level_start", levelProps());
   renderGame();
-  if (num === 1 && !save.seenTips.ftue && !save.seenTips.rules) ftStart();
+  if (num === 1 && !save.seenTips.ftue) ftStart(); // the old tips (seenTips.rules) no longer count: everyone gets FTUE v2 once
   else { unlockTips(); if (num === 1 || num === 2) ftIdleArm(); if (num === 2 && !save.seenTips.ftueL2) ftL2(); }
 }
 function levelProps() {
