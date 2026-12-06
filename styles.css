@@ -349,3 +349,6 @@ body { display: flex; justify-content: center; align-items: center; }
 .lobby2 .nest .hero[data-mood="sad"] { transform: rotate(2deg) translateY(2%) scale(.98, .96); filter: saturate(.8) brightness(.96); }
 @media (prefers-reduced-motion: reduce) { .scrim.celebrate h1.cheer, .scrim.celebrate .happy .hdragon, .lobby2 .play.pulse { animation: none; } .lobby2 .nest .hero { transition: none; } }
 .reduced .scrim.celebrate .happy .hdragon, .reduced .lobby2 .play.pulse, .reduced .scrim.celebrate h1.cheer { animation: none; }
+/* AR-06: gem confetti, low-motion variant */
+.gemrain.still img { animation: gemfade 3.8s ease-in-out forwards; }
+@keyframes gemfade { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }

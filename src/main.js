@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.14-test";
+const BUILD = "0.2.15-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -239,23 +239,35 @@ function renderLobby() {
 }
 
 // ---------------------------------------------------------------- Events tab: Coming Soon (Mockups/03_events)
-/** Lobby dragon: after 2 s with no touch it looks around, blinks, thinks, looks a little sad, as if waiting for you.
- *  Uses the expression frames when they arrive (Lobby/dragon_*: same canvas as Characters/dragon_mint); until then a gentle CSS look/tilt. */
+/** Lobby dragon: after ~2 s with no touch it plays a short idle sequence (looks around, blinks, thinks, looks a bit sad, yawns)
+ *  and returns to Characters/dragon_mint between sequences. The AR-07 frames share dragon_mint's 512×512 canvas and silhouette,
+ *  so only the image source changes: same element, same rect, same pivot, nothing moves. A touch resets to neutral. */
+const IDLE_SEQS = [["look_left", "look_right"], ["blink"], ["think"], ["look_right", "blink"], ["sad"], ["look_left", "think"], ["yawn"], ["blink", "sad"]];
+const IDLE_HOLD = { blink: 120, yawn: 1100, look_left: 650, look_right: 650, think: 800, sad: 800 };
 function lobbyIdle(scr) {
   const hero = scr.querySelector(".nest .hero"); if (!hero) return;
+  const have = (f) => !!M.byId["Lobby/dragon_" + f];
+  const real = IDLE_SEQS.flat().some(have);
   const still = save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const frames = ["look_left", "look_right", "blink", "think", "sad", "yawn"].filter((f) => M.byId["Lobby/dragon_" + f]);
-  const moods = frames.length ? frames : ["look_left", "look_right", "think", "sad"];
-  let t1 = null, t2 = null, k = 0;
-  const neutral = () => { hero.src = A("Characters/dragon_mint"); hero.dataset.mood = ""; };
-  const step = () => {
-    if (!hero.isConnected) return;
-    const mood = moods[k++ % moods.length];
-    if (frames.length) hero.src = A("Lobby/dragon_" + mood);
-    hero.dataset.mood = still ? "" : mood;
-    t2 = setTimeout(() => { if (!hero.isConnected) return; neutral(); t1 = setTimeout(step, 1600 + Math.random() * 1400); }, mood === "blink" ? 220 : 1500 + Math.random() * 700);
+  if (real) for (const f of new Set(IDLE_SEQS.flat())) if (have(f)) { const im = new Image(); im.src = A("Lobby/dragon_" + f); } // preload: no flicker on swap
+  let timer = null, seq = 0;
+  const show = (f) => {
+    if (real) hero.src = A(f ? "Lobby/dragon_" + f : "Characters/dragon_mint");
+    else hero.dataset.mood = f && !still ? f : ""; // stand-in tilt only when there are no expression frames
+    hero.dataset.face = f || "neutral";
   };
-  const arm = () => { clearTimeout(t1); clearTimeout(t2); neutral(); t1 = setTimeout(step, 2000); };
+  const run = () => {
+    if (!hero.isConnected) return;
+    const s = IDLE_SEQS[seq++ % IDLE_SEQS.length].filter((f) => !real || have(f));
+    let i = 0;
+    const next = () => {
+      if (!hero.isConnected) return;
+      if (i < s.length) { const f = s[i++]; show(f); timer = setTimeout(next, (IDLE_HOLD[f] || 700) + (f === "blink" ? 0 : Math.random() * 150)); }
+      else { show(null); timer = setTimeout(run, 1800 + Math.random() * 1500); } // back to the original between sequences
+    };
+    next();
+  };
+  const arm = () => { clearTimeout(timer); show(null); timer = setTimeout(run, 2000); };
   scr.addEventListener("pointerdown", arm, true);
   arm();
 }
@@ -783,8 +795,14 @@ function win() {
 let pulsePlay = false;
 /** Dragon-gem confetti raining over the win pop-up. Uses the gem art when it arrives (Celebration/gem_*), the supplied sparkles until then. */
 function gemConfetti(host) {
-  if (save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const still = save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
   const gems = M.assets.filter((a) => a.id.startsWith("Celebration/gem_")).map((a) => a.id);
+  if (still) { // low-motion: a few gems fade in around the pop-up and stay put
+    if (!gems.length) return;
+    const c = $(`<div class="gemrain still" aria-hidden="true"></div>`);
+    [[8, 12], [86, 10], [4, 52], [90, 48], [14, 82], [80, 84]].forEach(([x, y], k) => { const img = document.createElement("img"); img.src = A(gems[k % gems.length]); Object.assign(img.style, { left: x + "%", top: y + "%", width: "36px" }); c.append(img); });
+    host.append(c); setTimeout(() => c.remove(), 4000); return;
+  }
   const pool = gems.length ? gems : ["VFX/star", "VFX/sparkle", "VFX/sparkle"];
   const c = $(`<div class="gemrain" aria-hidden="true"></div>`);
   for (let i = 0; i < 34; i++) {
