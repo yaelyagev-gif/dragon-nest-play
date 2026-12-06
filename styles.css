@@ -311,3 +311,6 @@ body { display: flex; justify-content: center; align-items: center; }
 .tray button.short .cost, .btn.short { opacity: .75; }
 .tray button.short .cost { color: #ffb4a8; }
 .tray { top: calc(var(--safe-t) + 990 * var(--u)); }  /* no Draft row (6 Dec): tray sits a little lower */
+/* manual X update (6 Dec night): bold white X with dark outline, centred at 81% of the tile, full opacity; the red error X keeps its own size */
+.cell > img.mark { inset: 9.5%; width: 81%; height: 81%; opacity: 1; }
+.cell > img.mark.err { inset: 22%; width: 56%; height: 56%; }

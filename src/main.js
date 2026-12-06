@@ -10,7 +10,7 @@ import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.9-test";
+const BUILD = "0.2.10-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);

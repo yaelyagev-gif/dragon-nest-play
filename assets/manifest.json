@@ -2254,8 +2254,9 @@
       "purpose": "Manual X mark the player places",
       "state": "default",
       "status": "production",
-      "sha256": "6deecd5ed8d5597583284232b7a2d3554f340d8d3ac39fe63e7c6d9b20b56c58",
-      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+      "sha256": "6cb1d97ac2c070ecee7130de379297c12baa559a45b1d95809742633885b3481",
+      "source": "Dragon Nest - Board Refresh (white X update, 6 Dec 2026 night, supplied by Yael)",
+      "render": "centered, 81% of tile width, full opacity"
     },
     {
       "id": "HUD/counter_plate",
