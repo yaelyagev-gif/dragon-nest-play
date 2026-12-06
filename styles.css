@@ -314,3 +314,7 @@ body { display: flex; justify-content: center; align-items: center; }
 /* manual X update (6 Dec night): bold white X with dark outline, centred at 81% of the tile, full opacity; the red error X keeps its own size */
 .cell > img.mark { inset: 9.5%; width: 81%; height: 81%; opacity: 1; }
 .cell > img.mark.err { inset: 22%; width: 56%; height: 56%; }
+/* a finished colour (dragon found, every other cell ✕) glows once */
+.cell.rdone::after { content: ""; position: absolute; inset: 0; border-radius: calc(12 * var(--u)); pointer-events: none; z-index: 2; box-shadow: inset 0 0 0 calc(4 * var(--u)) #fff3b0, 0 0 calc(16 * var(--u)) rgba(255,236,150,.9); background: rgba(255,250,220,.28); animation: rdone 1.25s ease-out forwards; }
+@keyframes rdone { 0% { opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .cell.rdone::after { animation-duration: 1.6s; } }

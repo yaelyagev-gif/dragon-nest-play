@@ -1,10 +1,10 @@
-// FTUE v2 planner (docs/FTUE.md). Pure functions over the visible board, so the guided script
+// FTUE v2.1 (6 Dec: no intro, no Skip; the hand starts on the first move). Planner (docs/FTUE.md). Pure functions over the visible board, so the guided script
 // adapts to whatever level 1 is. cells: Int8Array (0 empty, 1 dragon, 2 X, 3 draft); regions: region id per cell.
 const EMPTY = 0;
 
 export const STEP_NO = { intro: 1, tap_x: 2, drag_x: 3, touch_x: 4, colour_x: 5, place_1: 6, mark_all: 7, place_2: 8, free_play: 9 };
-export const SEQ_GIVEN = ["intro", "tap_x", "drag_x", "touch_x", "colour_x", "place_1", "mark_all", "place_2", "free_play"];
-export const SEQ_EMPTY = ["intro", "place_1", "tap_x", "drag_x", "touch_x", "colour_x", "place_2", "mark_all", "free_play"];
+export const SEQ_GIVEN = ["tap_x", "drag_x", "touch_x", "colour_x", "place_1", "mark_all", "place_2", "free_play"];
+export const SEQ_EMPTY = ["place_1", "tap_x", "drag_x", "touch_x", "colour_x", "place_2", "mark_all", "free_play"];
 
 const rc = (i, n) => [Math.floor(i / n), i % n];
 export const touches = (a, b, n) => { const [r1, c1] = rc(a, n), [r2, c2] = rc(b, n); return a !== b && Math.abs(r1 - r2) <= 1 && Math.abs(c1 - c2) <= 1; };

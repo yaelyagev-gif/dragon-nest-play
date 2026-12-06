@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.11-test";
+const BUILD = "0.2.12-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -566,6 +566,26 @@ function paint() {
   });
   refreshCoins();
   ftDecorate();
+  regionDoneFlash();
+}
+/** A colour is finished when its dragon is found and every other cell of it is marked ✕: glow the whole colour once. */
+function regionDoneFlash() {
+  if (!G) return;
+  G.doneRegions ||= new Set();
+  const n = G.n, cells = G.cells;
+  for (let g = 0; g < n; g++) {
+    if (G.doneRegions.has(g)) continue;
+    let dragon = false, open = false;
+    for (let i = 0; i < n * n; i++) if (G.regions[i] === g) { if (cells[i] === PIECE) dragon = true; else if (cells[i] !== CROSS) { open = true; break; } }
+    if (!dragon || open) continue;
+    G.doneRegions.add(g);
+    if (G.over) continue;
+    for (let i = 0; i < n * n; i++) if (G.regions[i] === g) {
+      const el = app.querySelector(`.cell[data-i="${i}"]`);
+      if (el) { el.classList.remove("rdone"); void el.offsetWidth; el.classList.add("rdone"); setTimeout(() => el.classList.remove("rdone"), 1300); }
+    }
+    track("region_complete", { ...levelProps(), region: g, colour: G.colours[g] });
+  }
 }
 const placedCount = () => G.cells.reduce((a, v) => a + (v === PIECE ? 1 : 0), 0);
 const secs = () => Math.round((performance.now() - G.start) / 1000);
@@ -781,10 +801,8 @@ function ftStart() {
   const d0 = G.L.givens[0] ?? null;
   FT = { seq: d0 !== null ? FTU.SEQ_GIVEN : FTU.SEQ_EMPTY, k: -1, d0, last: d0, locked: true, wrongTotal: 0, t0: performance.now(), sub: null };
   app.querySelector(".screen")?.classList.add("ftue-on");
-  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite"></p><div class="acts"></div></div>`);
-  const skip = $(`<button class="skip">${S.skip}</button>`);
-  skip.onclick = ftSkip;
-  coach.querySelector(".acts").append(skip);
+  // no intro screen and no Skip (Yael, 6 Dec): the hand points at the first move straight away
+  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite"></p></div>`);
   app.querySelector(".screen").append(coach);
   ftEnter(0);
 }
@@ -805,8 +823,7 @@ function ftEnter(k) {
   if (!FT || !G) return;
   if (G.over) return ftFinish();
   FT.k = k; FT.id = FT.seq[k]; FT.wrong = 0; FT.start = performance.now(); FT.firstTap = 0; FT.sub = null;
-  const id = FT.id, acts = app.querySelector(".coach .acts");
-  acts.querySelector(".showme")?.remove();
+  const id = FT.id;
   const markStep = (targets, chip, gesture, text) => {
     if (!targets.length) return ftEnter(k + 1);
     Object.assign(FT, { kind: "mark", targets, chip, gesture, path: gesture === "drag" ? (FTU.linePath(targets, G.n) || FTU.longestRun(targets, G.n)) : null });
@@ -820,7 +837,7 @@ function ftEnter(k) {
   }
   if (["tap_x", "drag_x", "touch_x", "colour_x"].includes(id)) {
     const g = FTU.splitOut(FT.d0, G.cells, G.regions, G.n);
-    if (id === "tap_x") return markStep(g.row, "A", "tap", S.ftueTapX);
+    if (id === "tap_x") return markStep(g.row, "A", "tap", k === 0 ? S.ftueFirst : S.ftueTapX);
     if (id === "drag_x") return markStep(g.col, "A", g.col.length > 1 ? "drag" : "tap", S.ftueDragX);
     if (id === "touch_x") return markStep(g.touch, "C", "tap", S.ftueTouchX);
     return markStep(g.colour, "B", FTU.linePath(g.colour, G.n) ? "drag" : "tap", S.ftueColourX);
@@ -838,7 +855,7 @@ function ftEnter(k) {
     const t = next.place[0], unit = FTU.freeUnit(t, G.cells, G.regions, G.n);
     Object.assign(FT, { kind: "place", targets: [t], chip: unit === "colour" ? "B" : unit ? "A" : "AB", gesture: "double", path: null });
     ftChips(FT.chip);
-    ftLine(id === "place_2" ? S.ftuePlace2 : unit ? S.ftuePlace(S.unitWord[unit]) : `${S.hintText[next.tech]} ${S.ftueDoubleTap}`);
+    ftLine(k === 0 ? S.ftueFirstPlace(unit ? S.unitWord[unit] : S.unitWord.colour) : id === "place_2" ? S.ftuePlace2 : unit ? S.ftuePlace(S.unitWord[unit]) : `${S.hintText[next.tech]} ${S.ftueDoubleTap}`);
     return paint();
   }
   // free_play: hand control back
@@ -847,7 +864,7 @@ function ftEnter(k) {
   track("tutorial_complete", { level_id: 1, seconds: Math.round((performance.now() - FT.t0) / 1000), wrong_inputs_total: FT.wrongTotal });
   ftChips(null); ftLine(S.ftueRelease); paint();
   app.querySelector(".screen")?.classList.remove("ftue-on");
-  const coach = app.querySelector(".coach"); coach?.querySelector(".skip")?.remove();
+  const coach = app.querySelector(".coach");
   setTimeout(() => coach?.classList.add("fade"), 3000); setTimeout(() => coach?.remove(), 3600);
   ftIdleArm();
 }

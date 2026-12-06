@@ -50,6 +50,8 @@ export const S = {
   showMe: "Show me", skip: "Skip",
   ftueIntro: "Every row, every column and every colour hides one baby dragon. This one has already hatched!",
   ftueIntroEmpty: "Every row, every column and every colour hides one baby dragon. Let's find the first one!",
+  ftueFirst: "Every row, column and colour hides one baby dragon. This one has hatched, so the rest of its row is empty: tap a cell to mark it ✕.",
+  ftueFirstPlace: (u) => `Every row, column and colour hides one baby dragon. Only one cell is left in this ${u}: double-tap it to hatch a dragon!`,
   ftueTapX: "Its row has its dragon now, so nobody else hides there. Tap a cell to mark it ✕.",
   ftueTapXMore: "Nice! Mark the rest of the row.",
   ftueDragX: "Same for its column. Slide your finger to mark many cells at once.",
