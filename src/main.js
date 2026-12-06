@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.13-test";
+const BUILD = "0.2.14-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -229,13 +229,36 @@ function renderLobby() {
     s.append(dailyWinsStrip({ ...st, count: st.count - pend, grants: st.grants.slice(0, st.count - pend) }, DPRC()));
   }
   const done = save.level > LEVELS.levels.length;
-  s.append(button(done ? S.allDone : S.playLevel(save.level), "play", () => (done ? toast(S.allDone, true) : startLevel(save.level))));
+  const playBtn = button(done ? S.allDone : S.playLevel(save.level), "play", () => { pulsePlay = false; done ? toast(S.allDone, true) : startLevel(save.level); });
+  if (pulsePlay && !done) playBtn.classList.add("pulse"); // after a win the Play button flashes until it's tapped
+  s.append(playBtn);
+  lobbyIdle(s);
   s.append(nav("lobby"));
   startResetTicker();
   if (save.dwPending?.length) setTimeout(showGiftPopup, save.settings.reducedMotion ? 0 : 350);
 }
 
 // ---------------------------------------------------------------- Events tab: Coming Soon (Mockups/03_events)
+/** Lobby dragon: after 2 s with no touch it looks around, blinks, thinks, looks a little sad, as if waiting for you.
+ *  Uses the expression frames when they arrive (Lobby/dragon_*: same canvas as Characters/dragon_mint); until then a gentle CSS look/tilt. */
+function lobbyIdle(scr) {
+  const hero = scr.querySelector(".nest .hero"); if (!hero) return;
+  const still = save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const frames = ["look_left", "look_right", "blink", "think", "sad", "yawn"].filter((f) => M.byId["Lobby/dragon_" + f]);
+  const moods = frames.length ? frames : ["look_left", "look_right", "think", "sad"];
+  let t1 = null, t2 = null, k = 0;
+  const neutral = () => { hero.src = A("Characters/dragon_mint"); hero.dataset.mood = ""; };
+  const step = () => {
+    if (!hero.isConnected) return;
+    const mood = moods[k++ % moods.length];
+    if (frames.length) hero.src = A("Lobby/dragon_" + mood);
+    hero.dataset.mood = still ? "" : mood;
+    t2 = setTimeout(() => { if (!hero.isConnected) return; neutral(); t1 = setTimeout(step, 1600 + Math.random() * 1400); }, mood === "blink" ? 220 : 1500 + Math.random() * 700);
+  };
+  const arm = () => { clearTimeout(t1); clearTimeout(t2); neutral(); t1 = setTimeout(step, 2000); };
+  scr.addEventListener("pointerdown", arm, true);
+  arm();
+}
 function renderEvents() {
   const s = screen("events2 bg-glade");
   s.append(topBar());
@@ -743,17 +766,34 @@ function win() {
   const newbies = checkHatchlings();
   persist();
   buzz("win");
-  confetti();
   setTimeout(async () => {
-    const grant = await grantP;
-    const items = [$(`<h1>${S.puzzleComplete}</h1>`), $(`<p class="sub">${S.hatchlingsSafe}</p>`), $(`<img class="art" src="${A("Rewards/chest_open")}" alt="">`),
+    await grantP;
+    // Win pop-up (Yael, 6 Dec): a happy dragon, a cheer as the title, dragon-gem confetti; Continue goes back to the lobby
+    const title = S.winTitles[Math.floor(Math.random() * S.winTitles.length)];
+    const happy = M.byId["Celebration/dragon_happy"] ? "Celebration/dragon_happy" : "Characters/dragon_mint";
+    const items = [$(`<h1 class="cheer">${title}</h1>`), $(`<div class="happy"><img class="hdragon" src="${A(happy)}" alt="${S.happyDragon}"></div>`),
       $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(reward)} ${S.coins}</div>`)];
     if (newbies.length) items.push($(`<p class="sub">${S.newHatchling(S.dragonNames[newbies[0]])}</p>`));
-    const next = G.num + 1 <= LEVELS.levels.length;
-    items.push(button(next ? S.nextLevel : S.backToNest, "wide", () => (next ? startLevel(G.num + 1) : renderLobby())));
-    modal(items, { closable: false });
-    track("next_level_prompt", { level_id: G.num });
-  }, save.settings.reducedMotion ? 0 : 650);
+    items.push(button(S.continueBtn, "alt wide", () => { const lv = G.num; G = null; pulsePlay = true; track("win_continue", { level_id: lv }); renderLobby(); }));
+    const sc = modal(items, { closable: false }); sc.classList.add("celebrate");
+    gemConfetti(sc);
+    track("next_level_prompt", { level_id: G.num, title });
+  }, save.settings.reducedMotion ? 0 : 450);
+}
+let pulsePlay = false;
+/** Dragon-gem confetti raining over the win pop-up. Uses the gem art when it arrives (Celebration/gem_*), the supplied sparkles until then. */
+function gemConfetti(host) {
+  if (save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const gems = M.assets.filter((a) => a.id.startsWith("Celebration/gem_")).map((a) => a.id);
+  const pool = gems.length ? gems : ["VFX/star", "VFX/sparkle", "VFX/sparkle"];
+  const c = $(`<div class="gemrain" aria-hidden="true"></div>`);
+  for (let i = 0; i < 34; i++) {
+    const img = document.createElement("img"); img.src = A(pool[i % pool.length]);
+    const size = gems.length ? 26 + Math.random() * 26 : 22 + Math.random() * 30;
+    Object.assign(img.style, { left: `${Math.random() * 96}%`, width: `${size}px`, animationDelay: `${Math.random() * 1.2}s`, animationDuration: `${2.2 + Math.random() * 1.6}s`, "--spin": `${(Math.random() < 0.5 ? -1 : 1) * (180 + Math.random() * 360)}deg`, "--drift": `${-30 + Math.random() * 60}px` });
+    c.append(img);
+  }
+  host.append(c); setTimeout(() => c.remove(), 4800);
 }
 function fail() {
   G.over = true;

@@ -327,3 +327,25 @@ body { display: flex; justify-content: center; align-items: center; }
 @keyframes ftbub { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
 @media (prefers-reduced-motion: reduce) { .ft-bubble { animation: none; } }
 .reduced .ft-bubble { animation: none; }
+
+/* ---------------- Win pop-up (6 Dec): happy dragon + cheer title + dragon-gem confetti */
+.scrim.celebrate .modal { overflow: visible; }
+.scrim.celebrate h1.cheer { font-size: calc(68 * var(--u)); color: #f2a516; -webkit-text-stroke: calc(2 * var(--u)) #7a3fa0; text-shadow: 0 calc(4 * var(--u)) 0 #7a3fa0; letter-spacing: .01em; animation: cheerpop .5s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes cheerpop { 0% { transform: scale(.3); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+.scrim.celebrate .happy { position: relative; width: calc(300 * var(--u)); height: calc(300 * var(--u)); margin: 0 auto; }
+.scrim.celebrate .happy .hdragon { width: 100%; height: 100%; object-fit: contain; transform-origin: 50% 95%; animation: hop .9s ease-in-out .35s infinite; }
+@keyframes hop { 0%, 100% { transform: translateY(0) scale(1, 1); } 15% { transform: translateY(0) scale(1.06, .93); } 45% { transform: translateY(-14%) scale(.96, 1.05) rotate(-3deg); } 70% { transform: translateY(0) scale(1.04, .95); } }
+.gemrain { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 30; }
+.gemrain img { position: absolute; top: -8%; animation: gemfall linear forwards; filter: drop-shadow(0 2px 3px rgba(40,20,70,.35)); }
+@keyframes gemfall { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 100% { transform: translate(var(--drift), 115vh) rotate(var(--spin)); opacity: .9; } }
+/* Play flashes after a win until it's tapped */
+.lobby2 .play.pulse { animation: playpulse 1.1s ease-in-out infinite; }
+@keyframes playpulse { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.07); filter: brightness(1.18) drop-shadow(0 0 calc(18 * var(--u)) rgba(255,240,150,.95)); } }
+/* lobby dragon idle moods (CSS stand-in until the expression frames arrive) */
+.lobby2 .nest .hero { transform-origin: 50% 90%; transition: transform .45s ease-in-out, filter .45s; }
+.lobby2 .nest .hero[data-mood="look_left"] { transform: rotate(-5deg) translateX(-2%); }
+.lobby2 .nest .hero[data-mood="look_right"] { transform: rotate(5deg) translateX(2%); }
+.lobby2 .nest .hero[data-mood="think"] { transform: rotate(-3deg) translateY(-2%) scale(1.02); }
+.lobby2 .nest .hero[data-mood="sad"] { transform: rotate(2deg) translateY(2%) scale(.98, .96); filter: saturate(.8) brightness(.96); }
+@media (prefers-reduced-motion: reduce) { .scrim.celebrate h1.cheer, .scrim.celebrate .happy .hdragon, .lobby2 .play.pulse { animation: none; } .lobby2 .nest .hero { transition: none; } }
+.reduced .scrim.celebrate .happy .hdragon, .reduced .lobby2 .play.pulse, .reduced .scrim.celebrate h1.cheer { animation: none; }

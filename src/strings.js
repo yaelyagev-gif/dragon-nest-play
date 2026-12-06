@@ -93,3 +93,9 @@ Object.assign(S, {
   ftueWrongHelp: "Try the glowing cell",
   ftueSlide: "Slide across them",
 });
+
+// Win pop-up and lobby (Yael, 6 Dec)
+Object.assign(S, {
+  winTitles: ["Congrats!", "Amazing!", "Brilliant!", "Wonderful!", "You did it!"],
+  continueBtn: "Continue", happyDragon: "A happy baby dragon cheering",
+});
