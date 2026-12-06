@@ -10,7 +10,7 @@ import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.8-test";
+const BUILD = "0.2.9-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);
@@ -501,8 +501,7 @@ function renderGame() {
   const head = $(`<div class="gamehead panel"><button class="home" aria-label="${S.home}"><img src="${A("UI/icon_home_dark")}" alt=""></button><div class="lvlname">${S.level(G.num)}</div><div class="mist"><div class="mlabel"></div><div class="mmarks" aria-hidden="true"></div></div></div>`);
   head.querySelector(".home").onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
   s.append(head);
-  const draft = button(`<img src="${A("UI/icon_draft")}" alt="">${S.draft}`, "draft", () => { G.draft = !G.draft; draft.classList.toggle("on", G.draft); draft.setAttribute("aria-pressed", G.draft); track("booster_use", { ...levelProps(), booster: "draft", cost: 0, on: G.draft }); });
-  s.append(draft);
+  // Draft (pencil marks) removed at Yael's request, 6 Dec: single tap = ✕, double-tap = dragon, nothing else
   if (G.num <= 5) s.append($(`<div class="chips" aria-label="Rules">${[["A", S.chipA], ["B", S.chipB], ["C", S.chipC]].map(([k, t]) => `<span class="chip" data-chip="${k}">${t}</span>`).join("")}</div>`));
   else s.append($(`<div class="prompt">${S.findHatchlings}</div>`));
   const wrap = $(`<div class="boardwrap"><div class="board" role="grid" aria-label="${S.boardLabel(G.n)}"></div></div>`);

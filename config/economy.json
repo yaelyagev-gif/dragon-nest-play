@@ -39,12 +39,6 @@
       "asset": "Boosters/reveal",
       "label": "Reveal",
       "trayAsset": "Buttons/booster_reveal"
-    },
-    "draft": {
-      "cost": 0,
-      "unlockLevel": 1,
-      "asset": "UI/icon_draft",
-      "label": "Draft"
     }
   },
   "levelRewards": {

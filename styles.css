@@ -310,3 +310,4 @@ body { display: flex; justify-content: center; align-items: center; }
 .scrim.shop-pop .shop-grid { margin-top: calc(10 * var(--u)); }
 .tray button.short .cost, .btn.short { opacity: .75; }
 .tray button.short .cost { color: #ffb4a8; }
+.tray { top: calc(var(--safe-t) + 990 * var(--u)); }  /* no Draft row (6 Dec): tray sits a little lower */
