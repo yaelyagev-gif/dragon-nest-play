@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.12-test";
+const BUILD = "0.2.13-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -802,7 +802,8 @@ function ftStart() {
   FT = { seq: d0 !== null ? FTU.SEQ_GIVEN : FTU.SEQ_EMPTY, k: -1, d0, last: d0, locked: true, wrongTotal: 0, t0: performance.now(), sub: null };
   app.querySelector(".screen")?.classList.add("ftue-on");
   // no intro screen and no Skip (Yael, 6 Dec): the hand points at the first move straight away
-  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite"></p></div>`);
+  // the visible text is a short speech bubble beside the hand (ftDecorate); this live region carries it for screen readers
+  const coach = $(`<div class="coach sr"><p class="line" role="status" aria-live="polite"></p></div>`);
   app.querySelector(".screen").append(coach);
   ftEnter(0);
 }
@@ -810,6 +811,7 @@ function ftLine(text, extra) {
   const el = app.querySelector(".coach .line"); if (!el || !FT) return;
   const chips = FT.chip || "";
   const coords = FT.targets?.length && FT.kind !== "intro" ? (() => { const t = FT.targets.filter((i) => G.cells[i] === EMPTY || FT.kind === "place"); if (!t.length) return ""; const [r, c] = [Math.floor(t[0] / G.n), t[0] % G.n]; return ` ${S.rowCol(r + 1, c + 1)} ${FT.kind === "place" ? S.ftueDoubleHere : S.ftueTapHere}${t.length > 1 ? " " + S.ftueMore(t.length - 1) : ""}`; })() : "";
+  FT.bubble = extra ? `${text} ${extra}` : text; FT.bubbleHidden = false;
   el.innerHTML = "";
   if (chips.length === 1) el.append($(`<span class="sr">${S.ftRule(ftChipName[chips]())} </span>`));
   el.append(document.createTextNode(text));
@@ -849,13 +851,13 @@ function ftEnter(k) {
     if (!next) return ftEnter(FT.seq.indexOf("free_play"));
     if (next.cross) { // the solver needs more cells ruled out first: a short guided mark step
       const t = next.cross.filter((i) => G.cells[i] === EMPTY);
-      if (t.length) { FT.sub = "logic_x"; Object.assign(FT, { kind: "mark", targets: t, chip: next.tech === 2 ? "C" : "B", gesture: "tap", path: null }); ftChips(FT.chip); ftLine(`${S.hintText[next.tech]} ${S.ftueLogicX}`); return paint(); }
+      if (t.length) { FT.sub = "logic_x"; Object.assign(FT, { kind: "mark", targets: t, chip: next.tech === 2 ? "C" : "B", gesture: "tap", path: null }); ftChips(FT.chip); ftLine(S.ftueLogicX); return paint(); }
       return ftEnter(FT.seq.indexOf("free_play"));
     }
     const t = next.place[0], unit = FTU.freeUnit(t, G.cells, G.regions, G.n);
     Object.assign(FT, { kind: "place", targets: [t], chip: unit === "colour" ? "B" : unit ? "A" : "AB", gesture: "double", path: null });
     ftChips(FT.chip);
-    ftLine(k === 0 ? S.ftueFirstPlace(unit ? S.unitWord[unit] : S.unitWord.colour) : id === "place_2" ? S.ftuePlace2 : unit ? S.ftuePlace(S.unitWord[unit]) : `${S.hintText[next.tech]} ${S.ftueDoubleTap}`);
+    ftLine(k === 0 ? S.ftueFirstPlace(unit ? S.unitWord[unit] : S.unitWord.colour) : id === "place_2" ? S.ftuePlace2 : unit ? S.ftuePlace(S.unitWord[unit]) : S.ftueDoubleTap);
     return paint();
   }
   // free_play: hand control back
@@ -863,6 +865,7 @@ function ftEnter(k) {
   save.seenTips.ftue = "done"; persist();
   track("tutorial_complete", { level_id: 1, seconds: Math.round((performance.now() - FT.t0) / 1000), wrong_inputs_total: FT.wrongTotal });
   ftChips(null); ftLine(S.ftueRelease); paint();
+  setTimeout(() => { if (FT && !FT.locked) { FT.bubble = null; ftDecorate(); } }, 2600);
   app.querySelector(".screen")?.classList.remove("ftue-on");
   const coach = app.querySelector(".coach");
   setTimeout(() => coach?.classList.add("fade"), 3000); setTimeout(() => coach?.remove(), 3600);
@@ -887,7 +890,7 @@ function ftWrong(i) {
   FT.wrong++; FT.wrongTotal++; buzz("tap");
   const el = app.querySelector(`.cell[data-i="${i}"]`);
   if (el && !ftStill()) { el.classList.remove("ft-wiggle"); void el.offsetWidth; el.classList.add("ft-wiggle"); }
-  if (FT.wrong === 3) app.querySelector(".coach .line")?.append($(`<span class="help"> ${S.ftueWrongHelp}</span>`));
+  if (FT.wrong === 3) { app.querySelector(".coach .line")?.append($(`<span class="help"> ${S.ftueWrongHelp}</span>`)); FT.bubble = S.ftueWrongHelp; FT.bubbleHidden = false; }
   ftDecorate();
 }
 function ftMarkDrag(i) { // a drag paints ✕ only on target cells; others are skipped
@@ -905,7 +908,6 @@ function ftPointerUp(d) {
     if (!FT.targets.includes(i)) return ftWrong(i);
     if (G.cells[i] !== EMPTY) return;
     G.cells[i] = CROSS; buzz("mark"); paint();
-    if (FT.id === "tap_x" && !FT.sub && FT.targets.some((t) => G.cells[t] === EMPTY)) ftLine(S.ftueTapXMore);
     return ftCheck();
   }
   if (FT.kind === "place") {
@@ -921,10 +923,30 @@ function ftPointerUp(d) {
     FT.tapTimer = setTimeout(() => { if (FT?.firstTap) { FT.firstTap = 0; ftLine(S.ftueTapTwice); ftDecorate(); } }, 380);
   }
 }
+/** Short speech bubble right beside the hand: above the target cell (below it near the top edge). */
+function ftBubble(board) {
+  if (!FT?.bubble || FT.bubbleHidden) return;
+  const b = document.createElement("div"); b.className = "ft-bubble"; b.setAttribute("aria-hidden", "true"); b.textContent = FT.bubble;
+  board.append(b);
+  const W = board.clientWidth, bw = b.offsetWidth, bh = b.offsetHeight;
+  let target = null;
+  if (FT.locked && FT.targets?.length) { const t = FT.kind === "mark" ? FT.targets.find((i) => G.cells[i] === EMPTY) : FT.targets[0]; if (t != null) target = board.querySelector(`.cell[data-i="${t}"]`); }
+  let cx = W / 2, top = board.clientHeight * 0.38 - bh / 2, below = false;
+  if (target) {
+    cx = target.offsetLeft + target.offsetWidth / 2;
+    top = target.offsetTop - bh - target.offsetWidth * 0.18;
+    if (top < 0) { top = target.offsetTop + target.offsetHeight * 1.75; below = true; } // first rows: under the hand instead
+  }
+  const left = Math.max(0, Math.min(W - bw, cx - bw / 2));
+  Object.assign(b.style, { left: left + "px", top: top + "px" });
+  b.style.setProperty("--tail", Math.max(18, Math.min(bw - 18, cx - left)) + "px");
+  b.classList.toggle("below", below); b.classList.toggle("notail", !target);
+}
 /** Glows, the hand pointer and its tap / double-tap / drag animation. Runs after every paint(). */
 function ftDecorate() {
   const board = app.querySelector(".board"); if (!board || !G) return;
-  board.querySelectorAll(".ft-pointer, .ft-ring").forEach((e) => e.remove());
+  board.querySelectorAll(".ft-pointer, .ft-ring, .ft-bubble").forEach((e) => e.remove());
+  ftBubble(board);
   let glow = [];
   if (FT?.locked) glow = FT.kind === "mark" ? FT.targets.filter((i) => G.cells[i] === EMPTY) : FT.kind === "place" ? FT.targets.filter((i) => G.cells[i] !== PIECE) : FT.targets;
   else if (G.nudge) glow = G.nudge.filter((i) => G.cells[i] === EMPTY);
@@ -971,6 +993,7 @@ function ftIdleArm() {
 }
 function ftActivity() {
   if (!G) return;
+  if (FT?.bubble && !FT.bubbleHidden) { FT.bubbleHidden = true; app.querySelector(".ft-bubble")?.remove(); } // the bubble goes away as soon as the player touches the board
   if (G.nudge) { G.nudge = null; ftDecorate(); }
   if (!FT?.locked) ftIdleArm();
 }

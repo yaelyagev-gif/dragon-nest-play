@@ -318,3 +318,12 @@ body { display: flex; justify-content: center; align-items: center; }
 .cell.rdone::after { content: ""; position: absolute; inset: 0; border-radius: calc(12 * var(--u)); pointer-events: none; z-index: 2; box-shadow: inset 0 0 0 calc(4 * var(--u)) #fff3b0, 0 0 calc(16 * var(--u)) rgba(255,236,150,.9); background: rgba(255,250,220,.28); animation: rdone 1.25s ease-out forwards; }
 @keyframes rdone { 0% { opacity: 0; } 18% { opacity: 1; } 70% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cell.rdone::after { animation-duration: 1.6s; } }
+/* FTUE v2.2 (6 Dec): short speech bubble beside the hand; the old bottom coach panel is screen-reader only */
+.coach.sr { position: absolute; padding: 0; border: 0; }
+.ft-bubble { position: absolute; z-index: 7; pointer-events: none; max-width: 72%; width: max-content; padding: calc(12 * var(--u)) calc(20 * var(--u)); background: #fffaf2; color: var(--ink); border: calc(4 * var(--u)) solid #f2b234; border-radius: calc(26 * var(--u)); font-size: calc(26 * var(--u)); font-weight: 800; line-height: 1.2; text-align: center; box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(40,20,70,.35); animation: ftbub .22s ease-out; }
+.ft-bubble::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: calc(-14 * var(--u)); width: calc(22 * var(--u)); height: calc(22 * var(--u)); background: #fffaf2; border-right: calc(4 * var(--u)) solid #f2b234; border-bottom: calc(4 * var(--u)) solid #f2b234; transform: translateX(-50%) rotate(45deg); }
+.ft-bubble.below::after { bottom: auto; top: calc(-14 * var(--u)); transform: translateX(-50%) rotate(225deg); }
+.ft-bubble.notail::after { display: none; }
+@keyframes ftbub { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .ft-bubble { animation: none; } }
+.reduced .ft-bubble { animation: none; }

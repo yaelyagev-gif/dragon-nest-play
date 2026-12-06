@@ -73,3 +73,23 @@ export const S = {
   unitWord: { row: "row", column: "column", colour: "colour" },
   unlockedBooster: (b, c) => `New booster: ${b} (${c} Coins).`,
 };
+
+// FTUE v2.2 (Yael, 6 Dec): short lines for the speech bubble beside the hand
+Object.assign(S, {
+  ftueFirst: "Its row is done. Tap to mark ✕",
+  ftueFirstPlace: (u) => `Last cell in this ${u}! Double-tap`,
+  ftueTapX: "Its row is done. Tap to mark ✕",
+  ftueTapXMore: "Mark the rest ✕",
+  ftueDragX: "Same for its column. Slide to mark",
+  ftueTouchX: "Dragons never touch. Mark around it",
+  ftueColourX: "One per colour. Mark the rest",
+  ftuePlace: (u) => `Last cell in this ${u}! Double-tap`,
+  ftuePlace2: "Find the last cell. Double-tap",
+  ftueDoubleTap: "Double-tap it!",
+  ftueMarkAll: "Mark everything it rules out",
+  ftueLogicX: "Mark the glowing cells",
+  ftueRelease: "You've got it! Find the rest",
+  ftueTapTwice: "Tap twice, quickly!",
+  ftueWrongHelp: "Try the glowing cell",
+  ftueSlide: "Slide across them",
+});
