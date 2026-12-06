@@ -10,7 +10,7 @@ import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.6-test";
+const BUILD = "0.2.7-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);
@@ -46,6 +46,9 @@ function levelData(num) {
   return o;
 }
 const COLORS = ["mint", "violet", "coral", "sky", "gold", "rose"];
+// Board Refresh (6 Dec): six high-contrast plain tiles, one per region colour
+const TILE = { mint: "leaf", violet: "crystal", coral: "flame", sky: "ripple", gold: "sun", rose: "cloud" };
+const MAXM = () => ECON.mistakesAllowed ?? 3;
 /** region -> tile colour. Up to 6 regions get distinct colours; bigger boards repeat colours so that
  *  touching regions never share one (the manifest says to repeat tiles), and borders mark every region. */
 function colourRegions(n, regions) {
@@ -167,7 +170,7 @@ function toast(msg, global) {
   t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.textContent = ""), 3200);
 }
 function modal(inner, { closable = true, onClose } = {}) {
-  const sc = $(`<div class="scrim" role="dialog" aria-modal="true"><div class="modal panel"></div></div>`);
+  const sc = $(`<div class="scrim${G ? " in-game" : ""}" role="dialog" aria-modal="true"><div class="modal panel"></div></div>`);
   const m = sc.firstElementChild;
   if (closable) { const x = $(`<button class="x" aria-label="${S.close}"><img src="${A("UI/icon_close_dark")}" alt=""></button>`); x.onclick = () => { sc.remove(); onClose?.(); }; m.append(x); }
   m.append(...(Array.isArray(inner) ? inner : [inner]));
@@ -467,7 +470,7 @@ function startLevel(num) {
   save.attempts[num] = (save.attempts[num] || 0) + 1; persist();
   G = {
     num, L, n, regions: L.regions, sol: L.solution, solSet: new Set(L.solution.map((c, r) => r * n + c)),
-    cells: new Int8Array(n * n), meta: new Array(n * n).fill(null), hearts: ECON.heartsPerAttempt,
+    cells: new Int8Array(n * n), meta: new Array(n * n).fill(null), mistakes: 0,
     history: [], draft: false, errors: 0, boosters: {}, start: performance.now(), firstPlaceAt: null, lastPlaceAt: null, over: false,
     attempt: save.attempts[num], colours: colourRegions(n, L.regions),
   };
@@ -482,11 +485,10 @@ function levelProps() {
 }
 function renderGame() {
   const s = screen("game bg-cavern");
-  s.append(hud(S.level(G.num)));
-  const hearts = $(`<div class="hearts" aria-label="${S.heartsLeft(G.hearts)}"></div>`); s.append(hearts);
-  const home = $(`<button class="home" aria-label="${S.home}"><img src="${A("UI/icon_home")}" alt=""></button>`);
-  home.onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
-  s.append(home);
+  const head = $(`<div class="gamehead panel"><button class="home" aria-label="${S.home}"><img src="${A("UI/icon_home_dark")}" alt=""></button><div class="lvlname">${S.level(G.num)}</div><div class="mist"><div class="mlabel"></div><div class="mmarks" aria-hidden="true"></div></div></div>`);
+  head.querySelector(".home").onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
+  s.append(head);
+  s.append($(`<div class="plate coins gamecoins"><img src="${A("HUD/coin_icon")}" alt=""><span data-coins>${fmt(save.coins)}</span></div>`));
   const draft = button(`<img src="${A("UI/icon_draft")}" alt="">${S.draft}`, "draft", () => { G.draft = !G.draft; draft.classList.toggle("on", G.draft); draft.setAttribute("aria-pressed", G.draft); track("booster_use", { ...levelProps(), booster: "draft", cost: 0, on: G.draft }); });
   s.append(draft);
   if (G.num <= 5) s.append($(`<div class="chips" aria-label="Rules">${[["A", S.chipA], ["B", S.chipB], ["C", S.chipC]].map(([k, t]) => `<span class="chip" data-chip="${k}">${t}</span>`).join("")}</div>`));
@@ -500,7 +502,7 @@ function renderGame() {
   bindBoard(board);
   const tray = $(`<div class="tray"></div>`);
   for (const k of ["undo", "mouse", "hint", "heal", "reveal"]) {
-    const b = $(`<button data-b="${k}"><img class="icon" src="${A(ECON.boosters[k].asset)}" alt=""><span class="name">${ECON.boosters[k].label}</span><span class="cost"></span></button>`);
+    const b = $(`<button data-b="${k}"><img class="icon" src="${A(ECON.boosters[k].trayAsset || ECON.boosters[k].asset)}" alt=""><span class="name">${ECON.boosters[k].label}</span><span class="cost"></span></button>`);
     b.onclick = () => useBooster(k);
     tray.append(b);
   }
@@ -510,22 +512,24 @@ function renderGame() {
 function paint() {
   if (!G) return;
   const { n } = G;
-  const hearts = app.querySelector(".hearts");
-  hearts.innerHTML = "";
-  for (let h = 0; h < ECON.heartsPerAttempt; h++) hearts.append($(`<img src="${A(h < G.hearts ? "UI/icon_life" : "UI/icon_life_empty")}" alt="">`));
-  hearts.setAttribute("aria-label", S.heartsLeft(G.hearts));
+  const mx = MAXM(), mk = Math.min(G.mistakes, mx), mist = app.querySelector(".gamehead .mist");
+  mist.querySelector(".mlabel").textContent = S.mistakes(mk, mx);
+  mist.querySelector(".mmarks").innerHTML = Array.from({ length: mx }, (_, k) => k < mk ? `<img src="${A("Board/error_x")}" alt="">` : `<span class="slot"></span>`).join("");
+  mist.setAttribute("aria-label", S.mistakesAria(mk, mx));
+  const repeats = new Set(G.colours).size < G.colours.length; // 7x7+ boards reuse colours: keep region borders there
   app.querySelectorAll(".cell").forEach((el) => {
     const i = +el.dataset.i, r = Math.floor(i / n), c = i % n, g = G.regions[i], col = G.colours[g];
-    const parts = [`<img src="${A("Board/tile_" + col)}" alt="">`];
+    const parts = [`<img src="${A("Board/tile_" + TILE[col])}" alt="">`];
     // region borders: live UI so every region reads clearly, including repeated colours on 7x7+ boards
     const bt = r === 0 || G.regions[i - n] !== g, bb = r === n - 1 || G.regions[i + n] !== g, bl = c === 0 || G.regions[i - 1] !== g, br = c === n - 1 || G.regions[i + 1] !== g;
     const w = Math.max(2, Math.round(app.clientWidth / 240));
-    parts.push(`<span class="edge" style="border-width:${bt ? w : 0}px ${br ? w : 0}px ${bb ? w : 0}px ${bl ? w : 0}px"></span>`);
+    if (repeats) parts.push(`<span class="edge" style="border-width:${bt ? w : 0}px ${br ? w : 0}px ${bb ? w : 0}px ${bl ? w : 0}px"></span>`);
     const st = G.meta[i];
-    if (st === "hint" || st === "error" || st === "selected") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
+    if (st === "hint" || st === "selected") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
+    if (st === "error" && G.cells[i] === EMPTY) parts.push(`<img class="err-border" src="${A("Board/error_border")}" alt=""><img class="mark err" src="${A("Board/error_x")}" alt="${S.wrongMark}">`);
     if (G.cells[i] === PIECE) {
       if (st === "given" || st === "revealed") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
-      parts.push(`<img class="dragon" src="${A("Characters/dragon_" + col)}" alt="${S.hatchling}">`);
+      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A("Characters/board_dragon_" + col)}" alt="${S.hatchling}">`);
     }
     if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("Board/manual_x")}" alt="${S.crossed}">`);
     if (G.cells[i] === DRAFT) parts.push(`<img class="mark" src="${A("Board/mark_draft")}" alt="${S.draftMark}">`);
@@ -539,7 +543,7 @@ function paint() {
     b.querySelector(".lock")?.remove();
     if (!open) b.append($(`<img class="lock" src="${A("UI/icon_lock")}" alt="${S.locked}">`));
     const affordable = free > 0 || save.coins >= cfg.cost;
-    const usable = k === "undo" ? G.history.length > 0 : k === "heal" ? G.hearts < ECON.heartsPerAttempt : true;
+    const usable = k === "undo" ? G.history.length > 0 : k === "heal" ? G.mistakes > 0 : true;
     b.disabled = G.over || !open || !affordable || !usable || !!FT?.locked;
     b.setAttribute("aria-label", `${cfg.label}, ${b.querySelector(".cost").textContent}`);
   });
@@ -613,16 +617,17 @@ function tryPlace(i, how = "player") {
     if (placedCount() === G.n) win(); else buzz("place");
   } else if (G.num === 1) { // level 1 can't be failed (FTUE v2): error state and a note, no heart lost
     G.errors++; G.meta[i] = "error";
-    track("piece_place", { ...levelProps(), correct: false, how, hearts_left: G.hearts, ...timing });
+    track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
     paint(); app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("shake");
     buzz("wrong"); toast(S.ftueL1Wrong);
   } else {
-    G.hearts--; G.errors++;
-    G.meta[i] = "error"; // shows the error state only; no X is added for the player
-    track("piece_place", { ...levelProps(), correct: false, how, hearts_left: G.hearts, ...timing });
+    // Board Refresh (6 Dec): 3 mistakes allowed per attempt, the 4th fails. Manual X marks never count.
+    G.mistakes++; G.errors++;
+    G.meta[i] = "error"; // red X error feedback on the attempted cell; it is not a saved manual mark
+    track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
     paint();
     const el = app.querySelector(`.cell[data-i="${i}"]`); el?.classList.add("shake");
-    if (G.hearts <= 0) fail(); else { buzz("wrong"); toast(S.notHere); }
+    if (G.mistakes > MAXM()) fail(); else { buzz("wrong"); toast(G.mistakes === MAXM() ? S.lastMistake : S.notHere); }
   }
 }
 
@@ -634,7 +639,7 @@ function payFor(k) {
 function useBooster(k) {
   if (!G || G.over || !boosterUnlocked(k)) return;
   const cfg = ECON.boosters[k];
-  if (k === "heal" && G.hearts >= ECON.heartsPerAttempt) return;
+  if (k === "heal" && G.mistakes <= 0) return;
   if (k === "undo" && !G.history.length) return;
   let effect = null;
   if (k === "hint") { effect = planHint(); if (!effect) return toast(S.noHint); }
@@ -643,9 +648,9 @@ function useBooster(k) {
   const paid = payFor(k);
   if (!paid) return toast(S.notEnoughCoins);
   G.boosters[k] = (G.boosters[k] || 0) + 1;
-  track("booster_use", { ...levelProps(), booster: k, cost: paid === "coins" ? cfg.cost : 0, paid_with: paid, hearts_left: G.hearts, placed: placedCount() });
+  track("booster_use", { ...levelProps(), booster: k, cost: paid === "coins" ? cfg.cost : 0, paid_with: paid, mistakes: G.mistakes, placed: placedCount() });
   if (k === "undo") { const h = G.history.pop(); G.cells = h.cells; G.meta = h.meta; }
-  if (k === "heal") G.hearts++;
+  if (k === "heal") G.mistakes--;
   if (k === "mouse") { snapshot(); effect.forEach((i) => (G.cells[i] = CROSS)); toast(S.mouseDone(effect.length)); }
   if (k === "hint") applyHint(effect);
   if (k === "reveal") tryPlace(effect, "reveal");
@@ -695,7 +700,7 @@ function win() {
   if (first && !Object.keys(G.boosters).length) save.firstAttemptWins++;
   save.level = Math.max(save.level, G.num + 1);
   const unassisted = Object.keys(G.boosters).filter((k) => k !== "draft").length === 0;
-  track("level_complete", { ...levelProps(), seconds: secs(), errors: G.errors, hearts_left: G.hearts, first_attempt: first, unassisted, boosters: G.boosters, reward });
+  track("level_complete", { ...levelProps(), seconds: secs(), errors: G.errors, mistakes: G.mistakes, first_attempt: first, unassisted, boosters: G.boosters, reward });
   addCoins(reward, "level_reward");
   const grantP = reportGame("win");
   const newbies = checkHatchlings();
@@ -721,14 +726,14 @@ function fail() {
   track("life_spend", { ...levelProps(), lives_left: save.lives.count });
   buzz("fail");
   const heal = ECON.boosters.heal;
-  const items = [$(`<h1>${S.outOfHearts}</h1>`), $(`<p class="sub">${S.lifeSpent(save.lives.count, LC().max)}</p>`), $(`<img class="art" src="${A("Characters/dragon_violet")}" alt="">`),
+  const items = [$(`<h1>${S.tooManyMistakes}</h1>`), $(`<p class="sub">${S.lifeSpent(save.lives.count, LC().max)}</p>`), $(`<img class="art" src="${A("Characters/dragon_violet")}" alt="">`),
     button(S.retry, "wide", () => { track("level_retry", { level_id: G.num }); startLevel(G.num); })];
   if (boosterUnlocked("heal")) {
-    const b = button(`<img src="${A("Boosters/heal")}" alt="">${S.healContinue(fmt(heal.cost))}`, "alt wide", () => {
+    const b = button(`<img src="${A("Buttons/booster_heal")}" alt="">${S.healContinue(fmt(heal.cost))}`, "alt wide", () => {
       const paid = payFor("heal");
       if (!paid) return toast(S.notEnoughCoins, true);
       track("booster_use", { ...levelProps(), booster: "heal", cost: paid === "coins" ? heal.cost : 0, paid_with: paid, from: "fail_screen" });
-      G.hearts = 1; G.over = false; app.querySelector(".scrim")?.remove(); paint();
+      G.mistakes = MAXM(); G.over = false; app.querySelector(".scrim")?.remove(); paint();
     });
     b.disabled = !(save.inventory.heal || save.coins >= heal.cost);
     items.push(b);
@@ -936,7 +941,7 @@ function ftActivity() {
   if (!FT?.locked) ftIdleArm();
 }
 function ftL2() {
-  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite">${S.ftueL2}</p><div class="acts"></div></div>`);
+  const coach = $(`<div class="coach l2 panel"><p class="line" role="status" aria-live="polite">${S.ftueL2}</p><div class="acts"></div></div>`);
   const b = $(`<button class="btn">${S.gotIt}</button>`);
   b.onclick = () => { save.seenTips.ftueL2 = true; persist(); coach.remove(); };
   coach.querySelector(".acts").append(b);

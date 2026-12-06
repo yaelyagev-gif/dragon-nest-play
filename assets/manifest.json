@@ -2254,8 +2254,8 @@
       "purpose": "Manual X mark the player places",
       "state": "default",
       "status": "production",
-      "sha256": "39259f7d1db72c8942ff096201f512c26484a4e3bd2179fc0bd1d0b858a28c95",
-      "source": "Dragon Nest - Daily Wins Art (4 Dec 2026, supplied by Yael)"
+      "sha256": "6deecd5ed8d5597583284232b7a2d3554f340d8d3ac39fe63e7c6d9b20b56c58",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
     },
     {
       "id": "HUD/counter_plate",
@@ -2672,6 +2672,300 @@
       "purpose": "FTUE pointer: fingertip on the target cell",
       "sha256": "9cec89e10e37765a8960c646bd4a9f98b2a35b5f51363dfb40ef6be51a589052",
       "source": "Dragon Nest - Tutorial Hand (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Board/tile_leaf",
+      "category": "Board",
+      "path": "Board/tile_leaf.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "70d544e49d8b2e15b768b991494638ae4300156ee6beb4bec37780818b2a551b",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 0
+    },
+    {
+      "id": "Board/tile_crystal",
+      "category": "Board",
+      "path": "Board/tile_crystal.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "f39dcc16335941175f4197216dd31c16a18b47c42d152aa76e7662ef9545c92e",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 1
+    },
+    {
+      "id": "Board/tile_flame",
+      "category": "Board",
+      "path": "Board/tile_flame.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "18d050097984c628350612ad5a1fe1b1bfbc3e9f4ffeba53de3f93d27150239f",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 2
+    },
+    {
+      "id": "Board/tile_ripple",
+      "category": "Board",
+      "path": "Board/tile_ripple.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "df89d2546bf20ae366e01551289a346911fcb0495408182ba160f88cf94b33c7",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 3
+    },
+    {
+      "id": "Board/tile_sun",
+      "category": "Board",
+      "path": "Board/tile_sun.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "24571156908d4dd371b17715a996d87336ef81c19876a67be9d04de92fe5f9d1",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 4
+    },
+    {
+      "id": "Board/tile_cloud",
+      "category": "Board",
+      "path": "Board/tile_cloud.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "82aec23a2341dd4011fd5ce38b4ae54c987940493c3e584d929e7c18b69d541e",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "region_index": 5
+    },
+    {
+      "id": "Board/dragon_contact_shadow",
+      "category": "Board",
+      "path": "Board/dragon_contact_shadow.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "b1a34c23ae892562efcb2b8af7d9c2adb75d9c0483ddfada4509b5d247664b5a",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_mint",
+      "category": "Characters",
+      "path": "Characters/board_dragon_mint.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "a56eee4a0c2bd87ba01831692e0f4b44596f28f07d31feb30955bb87bd438378",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_violet",
+      "category": "Characters",
+      "path": "Characters/board_dragon_violet.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "7d9e8d3ceb2bbe02de8b87feb1b813f5ba6c79dc766550c89d0bc892b380c161",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_coral",
+      "category": "Characters",
+      "path": "Characters/board_dragon_coral.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "e9049b1ef445d59ab84e89c425fa0516ad184bdedf15513eea927eeb7fbef977",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_sky",
+      "category": "Characters",
+      "path": "Characters/board_dragon_sky.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "27f934b2ce8dc49b15a73a83e7596ee55c539f81be0a76450bff80048e22bed1",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_gold",
+      "category": "Characters",
+      "path": "Characters/board_dragon_gold.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "7a743976c3f11ec07c5631b43b20f06df6804c4702adf752b85943c0df16a825",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Characters/board_dragon_rose",
+      "category": "Characters",
+      "path": "Characters/board_dragon_rose.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "1d8e49b2521d05b9f4bd5cf6ce78cdc50518afb1b1d28959cb4f785964569414",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Board/error_x",
+      "category": "Board",
+      "path": "Board/error_x.png",
+      "width": 192,
+      "height": 192,
+      "transparent": true,
+      "status": "production",
+      "sha256": "209abd7da2d79f742c02a90d08b201830f763c2e8754c5a5ba198c0ff705cddf",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Board/error_border",
+      "category": "Board",
+      "path": "Board/error_border.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "sha256": "c44ace98edde4ed454028ec8829fd9938aba22d7ba202e6b7209e6c73a1e2939",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Buttons/primary",
+      "category": "Buttons",
+      "path": "Buttons/primary.png",
+      "width": 480,
+      "height": 144,
+      "transparent": true,
+      "status": "production",
+      "sha256": "5b2fc471b24498a37db873bae595bc47f46e13c7977f4a15d121213d67bf7ef5",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "id": "Buttons/secondary",
+      "category": "Buttons",
+      "path": "Buttons/secondary.png",
+      "width": 480,
+      "height": 144,
+      "transparent": true,
+      "status": "production",
+      "sha256": "728d2fe29a28759278542a85551881473e881f2570dd547cbf620ae2d38bdab0",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "id": "Buttons/reward",
+      "category": "Buttons",
+      "path": "Buttons/reward.png",
+      "width": 480,
+      "height": 144,
+      "transparent": true,
+      "status": "production",
+      "sha256": "58d7b00fdb1df2a0eafde420952e316bb1b1c7dff70ea6f2dc9c724b89344c4a",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "id": "Buttons/disabled",
+      "category": "Buttons",
+      "path": "Buttons/disabled.png",
+      "width": 480,
+      "height": 144,
+      "transparent": true,
+      "status": "production",
+      "sha256": "8852db5bd710dc34d75df153ef778477d0623e378648163ca55a90a712c5ea06",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        63,
+        63,
+        63,
+        63
+      ]
+    },
+    {
+      "id": "Buttons/booster_undo",
+      "category": "Buttons",
+      "path": "Buttons/booster_undo.png",
+      "width": 176,
+      "height": 176,
+      "transparent": true,
+      "status": "production",
+      "sha256": "accc7e7fce1fa5c96cb65ba39f94b01eccf5d5405cc1cb782bdba7ba38e3fa95",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael) (undo icon updated, second ZIP)"
+    },
+    {
+      "id": "Buttons/booster_mouse",
+      "category": "Buttons",
+      "path": "Buttons/booster_mouse.png",
+      "width": 176,
+      "height": 176,
+      "transparent": true,
+      "status": "production",
+      "sha256": "82b90437737f6c936c233b4cbeae00f50a1cdb62ad7f2f95d0657fe8e91dff67",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Buttons/booster_hint",
+      "category": "Buttons",
+      "path": "Buttons/booster_hint.png",
+      "width": 176,
+      "height": 176,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ea442c4c622ab2c9beb58e0d7a668ab32e4e81e504bd80fcb18ee704a98d7c52",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Buttons/booster_heal",
+      "category": "Buttons",
+      "path": "Buttons/booster_heal.png",
+      "width": 176,
+      "height": 176,
+      "transparent": true,
+      "status": "production",
+      "sha256": "68c7addcf580b750273c865fb0790c3a1713a764ac12c0e3e1440bcff5cde505",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Buttons/booster_reveal",
+      "category": "Buttons",
+      "path": "Buttons/booster_reveal.png",
+      "width": 176,
+      "height": 176,
+      "transparent": true,
+      "status": "production",
+      "sha256": "5ee77e27e4b2cdc5296706ddafed461c68aee27faf366801acc28b810cc74e1e",
+      "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
     }
   ],
   "store": [

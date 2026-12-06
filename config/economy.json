@@ -1,40 +1,44 @@
 {
-  "version": "0.4",
+  "version": "0.5",
   "note": "Remote-configurable. Values mirror economy/Dragon-Nest-Economy.xlsx (Economy Inputs). Booster costs are the same on every level, size and difficulty. v0.3: rewards rebalanced so a typical non-payer spends at least 80% of what they earn (Yael, 4 Dec).",
   "startingCoins": 300,
-  "heartsPerAttempt": 3,
   "retryCost": 0,
   "boosters": {
     "undo": {
       "cost": 50,
       "unlockLevel": 3,
       "asset": "Boosters/undo",
-      "label": "Undo"
+      "label": "Undo",
+      "trayAsset": "Buttons/booster_undo"
     },
     "mouse": {
       "cost": 100,
       "unlockLevel": 5,
       "asset": "Boosters/mouse",
       "label": "Mouse",
-      "cellsToClear": 3
+      "cellsToClear": 3,
+      "trayAsset": "Buttons/booster_mouse"
     },
     "hint": {
       "cost": 150,
       "unlockLevel": 8,
       "asset": "Boosters/hint",
-      "label": "Hint"
+      "label": "Hint",
+      "trayAsset": "Buttons/booster_hint"
     },
     "heal": {
       "cost": 200,
       "unlockLevel": 12,
       "asset": "Boosters/heal",
-      "label": "Heal"
+      "label": "Heal",
+      "trayAsset": "Buttons/booster_heal"
     },
     "reveal": {
       "cost": 300,
       "unlockLevel": 20,
       "asset": "Boosters/reveal",
-      "label": "Reveal"
+      "label": "Reveal",
+      "trayAsset": "Buttons/booster_reveal"
     },
     "draft": {
       "cost": 0,
@@ -113,5 +117,7 @@
       "cost": 1000,
       "note": "Buy 5 lives for 1,000 Coins (5 x the fixed 200 Restore Life price, no discount). Offered when all 5 fit under the cap of 10. Yael, 6 Dec."
     }
-  }
+  },
+  "mistakesAllowed": 3,
+  "mistakesNote": "Board Refresh (Yael, 6 Dec): per attempt, the first 3 wrong placements are allowed and the 4th fails. Manual X marks never count. Resets on retry; separate from lobby lives. Heal removes one mistake."
 }

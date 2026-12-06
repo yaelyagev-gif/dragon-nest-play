@@ -258,3 +258,44 @@ body { display: flex; justify-content: center; align-items: center; }
 .cell.ft-wiggle { animation: ftwiggle .15s; }
 @keyframes ftwiggle { 33% { transform: rotate(-4deg); } 66% { transform: rotate(4deg); } }
 @media (prefers-reduced-motion: reduce) { .ft-ring, .ft-pointer, .cell > img.ft-glow, .cell.ft-wiggle { animation: none !important; } }
+
+/* ---------------- Board Refresh (6 Dec, art: Dragon Nest - Board Refresh.zip; layout: art/reference/board-refresh-gameplay.png) */
+.game .hud, .game .hearts { display: none; }
+.gamehead { position: absolute; top: calc(var(--safe-t) + 34 * var(--u)); left: calc(30 * var(--u)); right: calc(30 * var(--u)); height: calc(140 * var(--u)); display: flex; align-items: center; gap: calc(14 * var(--u)); padding: 0 calc(30 * var(--u)) 0 calc(22 * var(--u)); z-index: 5; }
+.gamehead .home { position: static; transform: none; width: calc(60 * var(--u)); flex: none; background: none; border: 0; padding: 0; cursor: pointer; }
+.gamehead .home img { width: 100%; display: block; }
+.gamehead .lvlname { flex: 1; font-size: calc(44 * var(--u)); font-weight: 900; color: var(--ink); white-space: nowrap; }
+.gamehead .mist { display: flex; flex-direction: column; align-items: flex-end; gap: calc(8 * var(--u)); }
+.gamehead .mlabel { font-size: calc(28 * var(--u)); font-weight: 800; color: var(--ink); white-space: nowrap; }
+.gamehead .mmarks { display: flex; gap: calc(10 * var(--u)); align-items: center; height: calc(42 * var(--u)); }
+.gamehead .mmarks img { width: calc(42 * var(--u)); height: calc(42 * var(--u)); }
+.gamehead .mmarks .slot { width: calc(26 * var(--u)); height: calc(26 * var(--u)); margin: 0 calc(8 * var(--u)); border-radius: 50%; border: calc(4 * var(--u)) solid #8f84a6; box-sizing: border-box; }
+.game .prompt { top: calc(var(--safe-t) + 196 * var(--u)); }
+.game .chips { top: calc(var(--safe-t) + 194 * var(--u)); }
+.game .boardwrap { top: calc(var(--safe-t) + 272 * var(--u)); }
+.game .board { gap: calc(4 * var(--u)); }
+.cell > img.dshadow, .cell > img.dragon { inset: 1%; width: 98%; height: 98%; object-fit: contain; }
+.cell > img.dragon { transform-origin: 50% 90%; }
+.cell.pop > img.dragon { animation: dbounce .18s ease-out; }
+@keyframes dbounce { 0% { transform: scale(.94); } 55% { transform: scale(1.03); } 100% { transform: scale(1); } }
+.cell > img.mark { inset: 22%; width: 56%; height: 56%; }
+.cell > img.err-border { inset: 0; }
+.tray { top: calc(var(--safe-t) + 948 * var(--u)); left: calc(22 * var(--u)); right: calc(22 * var(--u)); }
+.tray button { width: calc(132 * var(--u)); }
+.tray button img.icon { width: calc(124 * var(--u)); margin-bottom: calc(2 * var(--u)); }
+.tray button img.lock { top: calc(38 * var(--u)); }
+.game .draft { top: calc(var(--safe-t) + 1168 * var(--u)); left: 50%; right: auto; transform: translateX(-50%); width: calc(290 * var(--u)); min-height: calc(80 * var(--u)); font-size: calc(30 * var(--u)); }
+.game .draft:active { transform: translateX(-50%); }
+.gamecoins { position: absolute; top: calc(var(--safe-t) + 1176 * var(--u)); right: calc(30 * var(--u)); width: calc(150 * var(--u)); height: calc(64 * var(--u)); display: flex; align-items: center; justify-content: space-between; font-size: calc(26 * var(--u)); padding-right: calc(4 * var(--u)); z-index: 4; }
+.gamecoins img { width: calc(50 * var(--u)); margin-left: calc(-12 * var(--u)); }
+.game .btn, .scrim.in-game .btn { border-image: url(assets/Buttons/secondary.png) 63 fill / calc(40 * var(--u)) stretch; }
+.game .btn.alt, .scrim.in-game .btn.alt, .game .draft.on { border-image-source: url(assets/Buttons/primary.png); }
+.game .btn.purchase, .scrim.in-game .btn.purchase { border-image-source: url(assets/Buttons/reward.png); }
+.game .btn[disabled], .scrim.in-game .btn[disabled] { border-image-source: url(assets/Buttons/disabled.png); }
+.game .btn:active, .scrim.in-game .btn:active { filter: brightness(.93); }
+.game .draft.on { outline: none; }
+.coach { top: calc(var(--safe-t) + 944 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .cell.pop > img.dragon { animation: none; } }
+.reduced .cell.pop > img.dragon { animation: none; }
+.coach.l2 { top: calc(var(--safe-t) + 1144 * var(--u)); }
+.scrim.in-game .btn.wide { font-size: calc(30 * var(--u)); white-space: nowrap; } .scrim.in-game .btn.wide img { height: calc(52 * var(--u)); }
