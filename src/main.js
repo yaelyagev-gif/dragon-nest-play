@@ -8,8 +8,9 @@ import { createBilling } from "./billing.js";
 import * as DPR from "./dailywins.js";
 import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
+import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.4-test";
+const BUILD = "0.2.5-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);
@@ -439,6 +440,7 @@ function openSettings() {
   const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); if (key === "haptics" && st[key]) buzz("tap"); }; box.append(l); };
   box.append(button(`${S.hatchlings}`, "alt wide", () => { app.querySelector(".scrim")?.remove(); renderCollection(); }));
   opt("haptics", S.haptics);
+  box.append(button(S.ftueReplay, "alt wide", () => { delete save.seenTips.ftue; delete save.seenTips.rules; persist(); track("tutorial_replay", {}); app.querySelector(".scrim")?.remove(); startLevel(1); }));
   opt("reducedMotion", S.reducedMotion);
   box.append($(`<p class="note">${S.languageNote}</p>`));
   if (st.testTools) {
@@ -458,8 +460,10 @@ const EMPTY = 0, PIECE = 1, CROSS = 2, DRAFT = 3;
 
 function startLevel(num) {
   if (settleLives().count <= 0) return outOfLives(num);
-  const L = levelData(num);
+  const qaBoard = num === 1 && save.settings.testTools && +new URLSearchParams(location.search).get("ftueBoard");
+  const L = qaBoard ? { ...levelData(qaBoard), level: 1 } : levelData(num);
   const n = L.size;
+  FT = null;
   save.attempts[num] = (save.attempts[num] || 0) + 1; persist();
   G = {
     num, L, n, regions: L.regions, sol: L.solution, solSet: new Set(L.solution.map((c, r) => r * n + c)),
@@ -470,11 +474,11 @@ function startLevel(num) {
   for (const gi of L.givens) { G.cells[gi] = PIECE; G.meta[gi] = "given"; }
   track("level_start", levelProps());
   renderGame();
-  if (num === 1 && !save.seenTips.rules) tutorial();
-  else unlockTips();
+  if (num === 1 && !save.seenTips.ftue && !save.seenTips.rules) ftStart();
+  else { unlockTips(); if (num === 1 || num === 2) ftIdleArm(); if (num === 2 && !save.seenTips.ftueL2) ftL2(); }
 }
 function levelProps() {
-  return { level_id: G.num, puzzle_id: G.L.puzzleId, difficulty: G.L.difficulty, board_size: G.n, level_version: G.L.version, attempt_number: G.attempt, recovery_level: !!G.L.recovery, experiment: "none" };
+  return { level_id: G.num, puzzle_id: G.L.puzzleId, difficulty: G.L.difficulty, board_size: G.n, level_version: G.L.version, attempt_number: G.attempt, recovery_level: !!G.L.recovery, experiment: "none", ...(G.num === 1 ? { tutorial: true } : {}) };
 }
 function renderGame() {
   const s = screen("game bg-cavern");
@@ -485,7 +489,8 @@ function renderGame() {
   s.append(home);
   const draft = button(`<img src="${A("UI/icon_draft")}" alt="">${S.draft}`, "draft", () => { G.draft = !G.draft; draft.classList.toggle("on", G.draft); draft.setAttribute("aria-pressed", G.draft); track("booster_use", { ...levelProps(), booster: "draft", cost: 0, on: G.draft }); });
   s.append(draft);
-  s.append($(`<div class="prompt">${S.findHatchlings}</div>`));
+  if (G.num <= 5) s.append($(`<div class="chips" aria-label="Rules">${[["A", S.chipA], ["B", S.chipB], ["C", S.chipC]].map(([k, t]) => `<span class="chip" data-chip="${k}">${t}</span>`).join("")}</div>`));
+  else s.append($(`<div class="prompt">${S.findHatchlings}</div>`));
   const wrap = $(`<div class="boardwrap"><div class="board" role="grid" aria-label="${S.boardLabel(G.n)}"></div></div>`);
   const board = wrap.firstElementChild;
   board.style.gridTemplateColumns = `repeat(${G.n}, 1fr)`;
@@ -535,10 +540,11 @@ function paint() {
     if (!open) b.append($(`<img class="lock" src="${A("UI/icon_lock")}" alt="${S.locked}">`));
     const affordable = free > 0 || save.coins >= cfg.cost;
     const usable = k === "undo" ? G.history.length > 0 : k === "heal" ? G.hearts < ECON.heartsPerAttempt : true;
-    b.disabled = G.over || !open || !affordable || !usable;
+    b.disabled = G.over || !open || !affordable || !usable || !!FT?.locked;
     b.setAttribute("aria-label", `${cfg.label}, ${b.querySelector(".cost").textContent}`);
   });
   refreshCoins();
+  ftDecorate();
 }
 const placedCount = () => G.cells.reduce((a, v) => a + (v === PIECE ? 1 : 0), 0);
 const secs = () => Math.round((performance.now() - G.start) / 1000);
@@ -551,18 +557,21 @@ function bindBoard(board) {
   board.addEventListener("pointerdown", (e) => {
     if (!G || G.over) return;
     const i = cellAt(e); if (i === null) return;
+    ftActivity();
     down = { i, moved: false }; painted = new Set();
     board.setPointerCapture?.(e.pointerId);
   });
   board.addEventListener("pointermove", (e) => {
     if (!down || !G) return;
     const i = cellAt(e); if (i === null || i === down.i && !down.moved) return;
+    if (FT?.locked) { if (!down.moved) { down.moved = true; down.hit = 0; } if (FT.kind === "mark") down.hit += ftMarkDrag(down.i) + ftMarkDrag(i); return; }
     if (!down.moved) { down.moved = true; snapshot(); paintCross(down.i, painted); buzz("mark"); }
     if (paintCross(i, painted)) buzz("drag");
   });
   board.addEventListener("pointerup", (e) => {
     if (!down || !G) return;
     const d = down; down = null;
+    if (FT?.locked) return ftPointerUp(d);
     if (d.moved) { paint(); return; }
     const i = d.i, now = performance.now();
     const dbl = lastTap.i === i && now - lastTap.t < 380;
@@ -602,6 +611,11 @@ function tryPlace(i, how = "player") {
     paint();
     app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("pop");
     if (placedCount() === G.n) win(); else buzz("place");
+  } else if (G.num === 1) { // level 1 can't be failed (FTUE v2): error state and a note, no heart lost
+    G.errors++; G.meta[i] = "error";
+    track("piece_place", { ...levelProps(), correct: false, how, hearts_left: G.hearts, ...timing });
+    paint(); app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("shake");
+    buzz("wrong"); toast(S.ftueL1Wrong);
   } else {
     G.hearts--; G.errors++;
     G.meta[i] = "error"; // shows the error state only; no X is added for the player
@@ -735,16 +749,200 @@ function outOfLives(num) {
 }
 
 // ---------------------------------------------------------------- onboarding
-function tutorial() {
-  const steps = [S.tut1, S.tut2, S.tut3];
-  let k = 0;
-  const box = $(`<div class="tutorial panel" role="note"><div class="t"></div></div>`);
-  const t = box.querySelector(".t");
-  const next = button(S.gotIt, "", () => { k++; if (k >= steps.length) { box.remove(); save.seenTips.rules = true; persist(); track("tutorial_complete", { level_id: 1 }); } else show(); });
-  box.append(next);
-  const show = () => { t.textContent = steps[k]; track("tutorial_step", { step: k + 1 }); };
-  show(); app.append(box);
+// ---------------------------------------------------------------- FTUE v2 (docs/FTUE.md)
+// Level 1 is guided step by step: a lit rule chip, a coach line, glowing target cells and the supplied hand pointer.
+// Only target cells react while a step runs; a wrong input costs nothing. Every ✕ is still made by the player.
+let FT = null;
+const ftStill = () => save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
+const ftChipName = { A: () => S.chipA, B: () => S.chipB, C: () => S.chipC };
+function ftStart() {
+  const d0 = G.L.givens[0] ?? null;
+  FT = { seq: d0 !== null ? FTU.SEQ_GIVEN : FTU.SEQ_EMPTY, k: -1, d0, last: d0, locked: true, wrongTotal: 0, t0: performance.now(), sub: null };
+  app.querySelector(".screen")?.classList.add("ftue-on");
+  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite"></p><div class="acts"></div></div>`);
+  const skip = $(`<button class="skip">${S.skip}</button>`);
+  skip.onclick = ftSkip;
+  coach.querySelector(".acts").append(skip);
+  app.querySelector(".screen").append(coach);
+  ftEnter(0);
 }
+function ftLine(text, extra) {
+  const el = app.querySelector(".coach .line"); if (!el || !FT) return;
+  const chips = FT.chip || "";
+  const coords = FT.targets?.length && FT.kind !== "intro" ? (() => { const t = FT.targets.filter((i) => G.cells[i] === EMPTY || FT.kind === "place"); if (!t.length) return ""; const [r, c] = [Math.floor(t[0] / G.n), t[0] % G.n]; return ` ${S.rowCol(r + 1, c + 1)} ${FT.kind === "place" ? S.ftueDoubleHere : S.ftueTapHere}${t.length > 1 ? " " + S.ftueMore(t.length - 1) : ""}`; })() : "";
+  el.innerHTML = "";
+  if (chips.length === 1) el.append($(`<span class="sr">${S.ftRule(ftChipName[chips]())} </span>`));
+  el.append(document.createTextNode(text));
+  if (extra) el.append($(`<span class="help"> ${extra}</span>`));
+  if (coords) el.append($(`<span class="sr">${coords}</span>`));
+}
+function ftChips(lit) {
+  app.querySelectorAll(".chips .chip").forEach((c) => { const on = !!lit && lit.includes(c.dataset.chip); c.classList.toggle("lit", on); c.classList.toggle("dim", !!lit && !on); });
+}
+function ftEnter(k) {
+  if (!FT || !G) return;
+  if (G.over) return ftFinish();
+  FT.k = k; FT.id = FT.seq[k]; FT.wrong = 0; FT.start = performance.now(); FT.firstTap = 0; FT.sub = null;
+  const id = FT.id, acts = app.querySelector(".coach .acts");
+  acts.querySelector(".showme")?.remove();
+  const markStep = (targets, chip, gesture, text) => {
+    if (!targets.length) return ftEnter(k + 1);
+    Object.assign(FT, { kind: "mark", targets, chip, gesture, path: gesture === "drag" ? (FTU.linePath(targets, G.n) || FTU.longestRun(targets, G.n)) : null });
+    ftChips(chip); ftLine(text, ftStill() && gesture === "drag" ? S.ftueSlide : ""); paint();
+  };
+  if (id === "intro") {
+    Object.assign(FT, { kind: "intro", targets: FT.d0 !== null ? [FT.d0] : [], chip: "AB", gesture: null, path: null });
+    ftChips("AB"); ftLine(FT.d0 !== null ? S.ftueIntro : S.ftueIntroEmpty);
+    const b = $(`<button class="btn showme">${S.showMe}</button>`); b.onclick = () => ftDone(); acts.prepend(b);
+    return paint();
+  }
+  if (["tap_x", "drag_x", "touch_x", "colour_x"].includes(id)) {
+    const g = FTU.splitOut(FT.d0, G.cells, G.regions, G.n);
+    if (id === "tap_x") return markStep(g.row, "A", "tap", S.ftueTapX);
+    if (id === "drag_x") return markStep(g.col, "A", g.col.length > 1 ? "drag" : "tap", S.ftueDragX);
+    if (id === "touch_x") return markStep(g.touch, "C", "tap", S.ftueTouchX);
+    return markStep(g.colour, "B", FTU.linePath(g.colour, G.n) ? "drag" : "tap", S.ftueColourX);
+  }
+  if (id === "mark_all") return markStep(FTU.outCells(FT.last, G.cells, G.regions, G.n), "ABC", "drag", S.ftueMarkAll);
+  if (id === "place_1" || id === "place_2") {
+    let next = null;
+    try { next = nextStep(logicBoard()); } catch {}
+    if (!next) return ftEnter(FT.seq.indexOf("free_play"));
+    if (next.cross) { // the solver needs more cells ruled out first: a short guided mark step
+      const t = next.cross.filter((i) => G.cells[i] === EMPTY);
+      if (t.length) { FT.sub = "logic_x"; Object.assign(FT, { kind: "mark", targets: t, chip: next.tech === 2 ? "C" : "B", gesture: "tap", path: null }); ftChips(FT.chip); ftLine(`${S.hintText[next.tech]} ${S.ftueLogicX}`); return paint(); }
+      return ftEnter(FT.seq.indexOf("free_play"));
+    }
+    const t = next.place[0], unit = FTU.freeUnit(t, G.cells, G.regions, G.n);
+    Object.assign(FT, { kind: "place", targets: [t], chip: unit === "colour" ? "B" : unit ? "A" : "AB", gesture: "double", path: null });
+    ftChips(FT.chip);
+    ftLine(id === "place_2" ? S.ftuePlace2 : unit ? S.ftuePlace(S.unitWord[unit]) : `${S.hintText[next.tech]} ${S.ftueDoubleTap}`);
+    return paint();
+  }
+  // free_play: hand control back
+  FT.locked = false; FT.kind = null; FT.targets = [];
+  save.seenTips.ftue = "done"; persist();
+  track("tutorial_complete", { level_id: 1, seconds: Math.round((performance.now() - FT.t0) / 1000), wrong_inputs_total: FT.wrongTotal });
+  ftChips(null); ftLine(S.ftueRelease); paint();
+  app.querySelector(".screen")?.classList.remove("ftue-on");
+  const coach = app.querySelector(".coach"); coach?.querySelector(".skip")?.remove();
+  setTimeout(() => coach?.classList.add("fade"), 3000); setTimeout(() => coach?.remove(), 3600);
+  ftIdleArm();
+}
+function ftDone() {
+  if (!FT?.locked) return;
+  const sub = FT.sub;
+  track("tutorial_step", { level_id: 1, step: FTU.STEP_NO[FT.id], step_id: sub || FT.id, chip: FT.chip, gesture: FT.gesture, ms_in_step: Math.round(performance.now() - FT.start), wrong_inputs: FT.wrong });
+  FT.locked = "wait"; paint();
+  setTimeout(() => { if (!FT) return; FT.locked = true; ftEnter(sub ? FT.k : FT.k + 1); }, 400);
+}
+function ftFinish() { if (FT) { FT.locked = false; FT.targets = []; } app.querySelector(".coach")?.remove(); ftChips(null); }
+function ftSkip() {
+  if (!FT) return;
+  track("tutorial_skip", { level_id: 1, step: FTU.STEP_NO[FT.id] || 1, step_id: FT.sub || FT.id, seconds: Math.round((performance.now() - FT.t0) / 1000) });
+  save.seenTips.ftue = "skipped"; persist();
+  ftFinish(); app.querySelector(".screen")?.classList.remove("ftue-on"); FT = null; paint(); ftIdleArm();
+}
+function ftCheck() { if (FT?.locked === true && FT.kind === "mark" && FT.targets.every((i) => G.cells[i] === CROSS)) ftDone(); }
+function ftWrong(i) {
+  FT.wrong++; FT.wrongTotal++; buzz("tap");
+  const el = app.querySelector(`.cell[data-i="${i}"]`);
+  if (el && !ftStill()) { el.classList.remove("ft-wiggle"); void el.offsetWidth; el.classList.add("ft-wiggle"); }
+  if (FT.wrong === 3) app.querySelector(".coach .line")?.append($(`<span class="help"> ${S.ftueWrongHelp}</span>`));
+  ftDecorate();
+}
+function ftMarkDrag(i) { // a drag paints ✕ only on target cells; others are skipped
+  if (!FT.targets.includes(i) || G.cells[i] !== EMPTY) return 0;
+  G.cells[i] = CROSS; buzz("drag");
+  app.querySelector(`.cell[data-i="${i}"]`)?.insertAdjacentHTML("beforeend", `<img class="mark" src="${A("Board/manual_x")}" alt="">`);
+  return 1;
+}
+function ftPointerUp(d) {
+  if (FT.locked !== true) return;
+  const i = d.i;
+  if (d.moved) { if (FT.kind === "mark") { if (!d.hit) ftWrong(i); paint(); ftCheck(); } return; }
+  if (FT.kind === "intro") return;
+  if (FT.kind === "mark") {
+    if (!FT.targets.includes(i)) return ftWrong(i);
+    if (G.cells[i] !== EMPTY) return;
+    G.cells[i] = CROSS; buzz("mark"); paint();
+    if (FT.id === "tap_x" && !FT.sub && FT.targets.some((t) => G.cells[t] === EMPTY)) ftLine(S.ftueTapXMore);
+    return ftCheck();
+  }
+  if (FT.kind === "place") {
+    if (i !== FT.targets[0]) return ftWrong(i);
+    const now = performance.now();
+    if (FT.firstTap && now - FT.firstTap < 380) {
+      clearTimeout(FT.tapTimer); FT.firstTap = 0;
+      tryPlace(i);
+      FT.last = i; if (FT.d0 === null) FT.d0 = i;
+      return G.over ? ftFinish() : ftDone();
+    }
+    FT.firstTap = now; buzz("tap");
+    FT.tapTimer = setTimeout(() => { if (FT?.firstTap) { FT.firstTap = 0; ftLine(S.ftueTapTwice); ftDecorate(); } }, 380);
+  }
+}
+/** Glows, the hand pointer and its tap / double-tap / drag animation. Runs after every paint(). */
+function ftDecorate() {
+  const board = app.querySelector(".board"); if (!board || !G) return;
+  board.querySelectorAll(".ft-pointer, .ft-ring").forEach((e) => e.remove());
+  let glow = [];
+  if (FT?.locked) glow = FT.kind === "mark" ? FT.targets.filter((i) => G.cells[i] === EMPTY) : FT.kind === "place" ? FT.targets.filter((i) => G.cells[i] !== PIECE) : FT.targets;
+  else if (G.nudge) glow = G.nudge.filter((i) => G.cells[i] === EMPTY);
+  for (const i of glow) app.querySelector(`.cell[data-i="${i}"]`)?.insertAdjacentHTML("beforeend", `<img class="ft-glow" src="${A("Board/state_hint")}" alt="">`);
+  if (!glow.length || (FT?.locked && FT.kind === "intro")) return;
+  const at = (i) => { const c = board.querySelector(`.cell[data-i="${i}"]`); return { x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2, w: c.offsetWidth }; };
+  const first = at(glow[0]);
+  const ring = $(`<span class="ft-ring${FT?.gesture === "double" ? " double" : ""}"></span>`);
+  Object.assign(ring.style, { left: first.x - first.w / 2 + "px", top: first.y - first.w / 2 + "px", width: first.w + "px", height: first.w + "px" });
+  board.append(ring);
+  if (!FT?.locked) return; // idle nudges glow without a hand
+  const hand = M.byId["Tutorial/pointer_hand"];
+  if (!hand) return;
+  const size = first.w * 1.05, [hx, hy] = (hand.hotspot_xy || [83, 15]).map((v) => (v / hand.width) * size);
+  const p = $(`<img class="ft-pointer ${FT.gesture || ""}" src="${A("Tutorial/pointer_hand")}" alt="" aria-hidden="true">`);
+  p.style.width = size + "px";
+  const place = (pt) => ({ left: pt.x - hx + "px", top: pt.y - hy + "px" });
+  Object.assign(p.style, place(first));
+  board.append(p);
+  if (ftStill()) return;
+  if (FT.gesture === "drag" && FT.path?.length > 1) {
+    const pts = FT.path.map(at), frames = [];
+    pts.forEach((pt, k) => frames.push({ ...place(pt), transform: k === 0 ? "scale(.9)" : "scale(.9)", offset: (k / (pts.length - 1)) * 0.75 }));
+    frames.push({ ...place(pts[pts.length - 1]), transform: "scale(1)", opacity: 0, offset: 1 });
+    p.animate(frames, { duration: 300 + pts.length * 180 + 800, iterations: Infinity, easing: "ease-in-out" });
+  }
+}
+// idle nudge after release on level 1, and on level 2 (10 s, at most 3 per level)
+function ftIdleArm() {
+  if (!G || !(G.num === 1 || G.num === 2) || FT?.locked) return;
+  clearTimeout(G.nudgeTimer);
+  const g = G;
+  G.nudgeTimer = setTimeout(() => {
+    if (G !== g || G.over || (G.nudges || 0) >= 3 || FT?.locked) return;
+    let t = [];
+    for (let i = 0; i < G.n * G.n && !t.length; i++) if (G.cells[i] === PIECE) t = FTU.outCells(i, G.cells, G.regions, G.n);
+    let kind = "mark";
+    if (!t.length) { try { const nx = nextStep(logicBoard()); if (nx?.place) { t = [nx.place[0]]; kind = "place"; } else if (nx?.cross) t = nx.cross.filter((i) => G.cells[i] === EMPTY); } catch {} }
+    if (!t.length) return;
+    G.nudge = t; G.nudges = (G.nudges || 0) + 1;
+    track("tutorial_nudge", { level_id: G.num, target_kind: kind, idle_ms: 10000 });
+    paint(); toast(S.ftueNudge);
+  }, 10000);
+}
+function ftActivity() {
+  if (!G) return;
+  if (G.nudge) { G.nudge = null; ftDecorate(); }
+  if (!FT?.locked) ftIdleArm();
+}
+function ftL2() {
+  const coach = $(`<div class="coach panel"><p class="line" role="status" aria-live="polite">${S.ftueL2}</p><div class="acts"></div></div>`);
+  const b = $(`<button class="btn">${S.gotIt}</button>`);
+  b.onclick = () => { save.seenTips.ftueL2 = true; persist(); coach.remove(); };
+  coach.querySelector(".acts").append(b);
+  app.querySelector(".screen").append(coach);
+}
+
 function unlockTips() {
   for (const [k, b] of Object.entries(ECON.boosters)) if (b.unlockLevel === G.num && !save.seenTips[k] && k !== "draft") {
     save.seenTips[k] = true; persist(); toast(S.unlockedBooster(b.label, fmt(b.cost))); track("feature_unlock", { feature: k, level_id: G.num });
