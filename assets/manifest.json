@@ -2411,18 +2411,13 @@
       "id": "Tabs/coming_soon_badge",
       "category": "Tabs",
       "path": "Tabs/coming_soon_badge.png",
-      "width": 270,
-      "height": 84,
+      "width": 294,
+      "height": 64,
       "transparent": true,
       "status": "production",
-      "sha256": "9a327148d73d38725b39b6206e60bd28a4afab42c34e5e16a1205a539cd717d6",
-      "source": "Dragon Nest - Lobby UI (updated 6 Dec 2026, supplied by Yael)",
-      "nine_slice_ltrb_px": [
-        30,
-        30,
-        30,
-        30
-      ]
+      "sha256": "a4af34f84653d8765863ca2c188711a1c80578965115b4722b3f8561136bb55c",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
+      "nine_slice_ltrb_px": null
     },
     {
       "id": "Tabs/shop_icon",
@@ -2465,31 +2460,26 @@
       "height": 290,
       "transparent": true,
       "status": "production",
-      "sha256": "ada97b7e57851a68f83f1a8394fcca3aeb47144c22fb3e0c4314b17b54b704ef",
-      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "sha256": "1d3ff421cea36c3acfcc28b7ff9aeb2a726a05942734316a5f70381522ed27bc",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
       "nine_slice_ltrb_px": [
-        45,
-        45,
-        45,
-        45
+        48,
+        48,
+        48,
+        48
       ]
     },
     {
       "id": "Shop/purchase_button",
       "category": "Shop",
       "path": "Shop/purchase_button.png",
-      "width": 512,
-      "height": 160,
+      "width": 215,
+      "height": 67,
       "transparent": true,
       "status": "production",
-      "sha256": "fb4e045343faabefdaa51b29d84cdb5c60751357f3082e4ab293481550578b55",
-      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
-      "nine_slice_ltrb_px": [
-        60,
-        60,
-        60,
-        60
-      ]
+      "sha256": "1721e11a6113f7a7dda51bb4fc7ea654c165746da2779a718b7a9cc5ecea08d5",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
+      "nine_slice_ltrb_px": null
     },
     {
       "id": "Shop/panel",
@@ -2593,8 +2583,9 @@
       "height": 172,
       "transparent": true,
       "status": "production",
-      "sha256": "9705e13901c8ef0b37575db49b67a7c250df1cfc5360280de107a80e6246bfbb",
-      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+      "sha256": "bcf8550f7634380a51e760e363a665f0f6315c878a510aa0a7dbde9c23e7b68c",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
+      "nine_slice_ltrb_px": null
     },
     {
       "id": "Daily_Wins/slot_next",
@@ -2604,8 +2595,9 @@
       "height": 172,
       "transparent": true,
       "status": "production",
-      "sha256": "4e25e5c568287107327956255f44bdba8919a83c42328d76fbd86d24704c49b3",
-      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+      "sha256": "5b80987cc953f1661eb3becff76b5a97bac72787caa4c4fa859a4837e22e1a89",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
+      "nine_slice_ltrb_px": null
     },
     {
       "id": "Daily_Wins/slot_upcoming",
@@ -2615,8 +2607,9 @@
       "height": 172,
       "transparent": true,
       "status": "production",
-      "sha256": "17c46431f8c58009cfb87920f3e79520aa2809437f2ce0bbb45a93ad5a58a75a",
-      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+      "sha256": "0b0b4831d4fbdfe409331185b00a4c00ec9043f9074fea25370bc8a799cdebe3",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)",
+      "nine_slice_ltrb_px": null
     },
     {
       "id": "Daily_Wins/mystery_gift",
@@ -2966,6 +2959,23 @@
       "status": "production",
       "sha256": "5ee77e27e4b2cdc5296706ddafed461c68aee27faf366801acc28b810cc74e1e",
       "source": "Dragon Nest - Board Refresh (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Lobby/play_button",
+      "category": "Lobby",
+      "path": "Lobby/play_button.png",
+      "width": 388,
+      "height": 104,
+      "transparent": true,
+      "status": "production",
+      "nine_slice_ltrb_px": [
+        60,
+        44,
+        60,
+        44
+      ],
+      "sha256": "c36f4b71148f3f723c5f46ee8a5182d03c37a7a39fec6067c2852c4ec72b0ea0",
+      "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)"
     }
   ],
   "store": [

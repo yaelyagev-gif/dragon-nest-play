@@ -10,7 +10,7 @@ import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.7-test";
+const BUILD = "0.2.8-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const buzz = (k) => HAPTIC.play(k);
@@ -138,12 +138,12 @@ function buyFiveLivesButton(after) {
   const B = LC().bundle;
   const b = button(`<img src="${A("HUD/heart_full")}" alt="">${S.buyLives(B.lives, fmt(B.cost))}`, "purchase wide", () => {
     if (settleLives().count + B.lives > LC().max) return toast(S.livesNoRoom, true);
-    if (!spendCoins(B.cost, "lives_bundle")) return toast(S.notEnoughCoins, true);
+    if (!spendCoins(B.cost, "lives_bundle")) return shopPopup("lives_bundle", B.cost);
     save.lives = LIVES.add(save.lives, B.lives, Date.now(), LC()); persist();
     track("life_refill", { lives: save.lives.count, gained: B.lives, source: "lives_bundle", cost: B.cost });
     refreshLives(); after?.();
   });
-  b.disabled = save.coins < B.cost;
+  b.classList.toggle("short", save.coins < B.cost); // still tappable: short on Coins opens the Shop pop-up
   return b;
 }
 /** Restore one life with the fixed-price Restore Life booster (inventory first, else Coins). */
@@ -152,13 +152,13 @@ function restoreLifeButton(after) {
   const b = button(`<img src="${A("HUD/heart_full")}" alt="">${S.restoreLife(fmt(heal.cost))}`, "alt wide", () => {
     if (settleLives().count >= LC().max) return after?.();
     const paid = payFor("heal");
-    if (!paid) return toast(S.notEnoughCoins, true);
+    if (!paid) return shopPopup("heal", ECON.boosters.heal.cost);
     save.lives = LIVES.add(save.lives, 1, Date.now(), LC()); persist();
     track("booster_use", { booster: "heal", cost: paid === "coins" ? heal.cost : 0, paid_with: paid, from: "lives" });
     track("life_refill", { lives: save.lives.count, gained: 1, source: "restore_life" });
     refreshLives(); after?.();
   });
-  b.disabled = !(save.inventory.heal || save.coins >= heal.cost);
+  b.classList.toggle("short", !(save.inventory.heal || save.coins >= heal.cost));
   return b;
 }
 function screen(cls) { app.innerHTML = ""; const s = $(`<div class="screen ${cls}"></div>`); app.append(s); app.append($(`<div class="devtag">Dragon Nest ${BUILD} · friends preview · no ads</div>`)); return s; }
@@ -406,13 +406,24 @@ function renderStore() {
   const card = $(`<section class="shop-panel"><h1>${S.tabShop}</h1><div class="shop-grid"></div><p class="note">${S.priceNote}</p></section>`);
   const g = card.querySelector(".shop-grid");
   track("store_view", {});
+  fillPacks(g);
+  s.append(card); s.append(nav("shop"));
+}
+function fillPacks(g) {
   for (const p of ECON.store.packs.filter((p) => p.enabled && p.usdCents >= ECON.store.minimumUsdCents)) {
     const price = billing.displayPrice(p.sku); // localized by the billing provider
     const t = $(`<div class="pack"><img class="art" src="${A(p.asset)}" alt=""><div class="amt">${fmt(p.coins)} ${S.coins}</div></div>`);
     const b = $(`<button class="buy">${price}</button>`); b.onclick = () => confirmPurchase(p, price);
     t.append(b); g.append(t);
   }
-  s.append(card); s.append(nav("shop"));
+}
+/** Not enough Coins for something: open the Shop as a pop-up over the current screen (no coin balance on the board). */
+function shopPopup(reason, need) {
+  track("store_view", { from: "insufficient_coins", reason, need, coins: save.coins, ...(G ? { level_id: G.num } : {}) });
+  const g = $(`<div class="shop-grid"></div>`); fillPacks(g);
+  const sc = modal([$(`<h1>${S.needCoinsTitle}</h1>`), $(`<p class="sub">${S.needCoins(fmt(need), fmt(save.coins))}</p>`), g, $(`<p class="note">${S.priceNote}</p>`)]);
+  sc.classList.add("shop-pop");
+  return sc;
 }
 function confirmPurchase(p, price) {
   track("purchase_start", { sku: p.sku, coins: p.coins, usd_cents: p.usdCents });
@@ -426,10 +437,12 @@ function confirmPurchase(p, price) {
         track("purchase_success", { sku: p.sku, coins: p.coins, usd_cents: p.usdCents, receipt: res.receipt, validated: res.validated });
         refreshCoins(); confetti();
         buzz("coins");
-        modal([$(`<h1>${S.thanks}</h1>`), $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(p.coins)} ${S.coins}</div>`), button(S.ok, "wide", () => app.querySelector(".scrim")?.remove())]);
+        app.querySelector(".scrim.shop-pop")?.remove(); // got the Coins: close the shop pop-up and go back to what they were doing
+        const ty = modal([$(`<h1>${S.thanks}</h1>`), $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(p.coins)} ${S.coins}</div>`), button(S.ok, "wide", () => ty.remove())]);
+        if (G) paint();
       } else {
         track("purchase_fail", { sku: p.sku, reason: res.reason });
-        modal([$(`<h1>${S.purchaseFailed}</h1>`), $(`<p class="sub">${S.failReason[res.reason] || S.failReason.unknown}</p>`), button(S.ok, "wide", () => app.querySelector(".scrim")?.remove())]);
+        const fm = modal([$(`<h1>${S.purchaseFailed}</h1>`), $(`<p class="sub">${S.failReason[res.reason] || S.failReason.unknown}</p>`), button(S.ok, "wide", () => fm.remove())]);
       }
     }),
     button(S.cancel, "alt wide", () => { sc.remove(); track("purchase_cancel", { sku: p.sku }); }),
@@ -488,7 +501,6 @@ function renderGame() {
   const head = $(`<div class="gamehead panel"><button class="home" aria-label="${S.home}"><img src="${A("UI/icon_home_dark")}" alt=""></button><div class="lvlname">${S.level(G.num)}</div><div class="mist"><div class="mlabel"></div><div class="mmarks" aria-hidden="true"></div></div></div>`);
   head.querySelector(".home").onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
   s.append(head);
-  s.append($(`<div class="plate coins gamecoins"><img src="${A("HUD/coin_icon")}" alt=""><span data-coins>${fmt(save.coins)}</span></div>`));
   const draft = button(`<img src="${A("UI/icon_draft")}" alt="">${S.draft}`, "draft", () => { G.draft = !G.draft; draft.classList.toggle("on", G.draft); draft.setAttribute("aria-pressed", G.draft); track("booster_use", { ...levelProps(), booster: "draft", cost: 0, on: G.draft }); });
   s.append(draft);
   if (G.num <= 5) s.append($(`<div class="chips" aria-label="Rules">${[["A", S.chipA], ["B", S.chipB], ["C", S.chipC]].map(([k, t]) => `<span class="chip" data-chip="${k}">${t}</span>`).join("")}</div>`));
@@ -544,7 +556,8 @@ function paint() {
     if (!open) b.append($(`<img class="lock" src="${A("UI/icon_lock")}" alt="${S.locked}">`));
     const affordable = free > 0 || save.coins >= cfg.cost;
     const usable = k === "undo" ? G.history.length > 0 : k === "heal" ? G.mistakes > 0 : true;
-    b.disabled = G.over || !open || !affordable || !usable || !!FT?.locked;
+    b.disabled = G.over || !open || !usable || !!FT?.locked; // short on Coins stays tappable and opens the Shop pop-up
+    b.classList.toggle("short", open && !affordable);
     b.setAttribute("aria-label", `${cfg.label}, ${b.querySelector(".cost").textContent}`);
   });
   refreshCoins();
@@ -646,7 +659,7 @@ function useBooster(k) {
   if (k === "mouse") { effect = planMouse(cfg.cellsToClear); if (!effect.length) return toast(S.nothingToClear); }
   if (k === "reveal") { effect = planReveal(); if (effect === null) return; }
   const paid = payFor(k);
-  if (!paid) return toast(S.notEnoughCoins);
+  if (!paid) return shopPopup("booster_" + k, cfg.cost);
   G.boosters[k] = (G.boosters[k] || 0) + 1;
   track("booster_use", { ...levelProps(), booster: k, cost: paid === "coins" ? cfg.cost : 0, paid_with: paid, mistakes: G.mistakes, placed: placedCount() });
   if (k === "undo") { const h = G.history.pop(); G.cells = h.cells; G.meta = h.meta; }
@@ -731,11 +744,11 @@ function fail() {
   if (boosterUnlocked("heal")) {
     const b = button(`<img src="${A("Buttons/booster_heal")}" alt="">${S.healContinue(fmt(heal.cost))}`, "alt wide", () => {
       const paid = payFor("heal");
-      if (!paid) return toast(S.notEnoughCoins, true);
+      if (!paid) return shopPopup("heal", ECON.boosters.heal.cost);
       track("booster_use", { ...levelProps(), booster: "heal", cost: paid === "coins" ? heal.cost : 0, paid_with: paid, from: "fail_screen" });
       G.mistakes = MAXM(); G.over = false; app.querySelector(".scrim")?.remove(); paint();
     });
-    b.disabled = !(save.inventory.heal || save.coins >= heal.cost);
+    b.classList.toggle("short", !(save.inventory.heal || save.coins >= heal.cost));
     items.push(b);
   }
   items.push($(`<p class="note">${S.noAdsNote}</p>`));

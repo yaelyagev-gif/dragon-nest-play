@@ -20,7 +20,7 @@ export const S = {
   collectionTitle: "Hatchling Collection", collectionSub: "Discover the dragons of the glade",
   dragonNames: { dragon_mint: "Mint", dragon_violet: "Violet", dragon_coral: "Coral", dragon_sky: "Sky", dragon_gold: "Gold", dragon_rose: "Rose" },
   colourName: { mint: "mint", violet: "violet", coral: "coral", sky: "sky", gold: "gold", rose: "rose" },
-  coinShop: "Coin Shop", choosePack: "Choose a coin pack", priceNote: "Prices are shown in your currency by your app store. No ads, ever.",
+  coinShop: "Coin Shop", needCoinsTitle: "Need more Coins?", needCoins: (need, have) => `This costs ${need} Coins and you have ${have}. Pick a pack to keep going.`, choosePack: "Choose a coin pack", priceNote: "Prices are shown in your currency by your app store. No ads, ever.",
   confirmTitle: "Confirm purchase", confirmBody: (c, p) => `${c} Coins for ${p}`, buyFor: (p) => `Buy for ${p}`, cancel: "Cancel",
   thanks: "Thank you!", ok: "OK", purchaseFailed: "Purchase didn't go through",
   failReason: { cancelled: "You cancelled the purchase. Nothing was charged.", network: "No connection to the store. Nothing was charged; try again later.", invalid: "The store couldn't confirm this purchase, so no Coins were added. Nothing was charged.", unavailable: "Purchases aren't available in this web test build.", unknown: "Something went wrong. Nothing was charged." },

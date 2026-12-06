@@ -299,3 +299,14 @@ body { display: flex; justify-content: center; align-items: center; }
 .reduced .cell.pop > img.dragon { animation: none; }
 .coach.l2 { top: calc(var(--safe-t) + 1144 * var(--u)); }
 .scrim.in-game .btn.wide { font-size: calc(30 * var(--u)); white-space: nowrap; } .scrim.in-game .btn.wide img { height: calc(52 * var(--u)); }
+
+/* ---------------- Lobby UI update (6 Dec evening): Play button art, purple pack cards, green buy buttons, Shop pop-up */
+.lobby2 .play { border-image: url(assets/Lobby/play_button.png) 44 60 44 60 fill / calc(44 * var(--u)) calc(60 * var(--u)) stretch; color: #fff; text-shadow: 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(20,80,40,.55); }
+.lobby2 .play:active { border-image-source: url(assets/Lobby/play_button.png); filter: brightness(.94); }
+.pack { border-image: url(assets/Shop/pack_card.png) 48 fill / calc(34 * var(--u)) stretch; padding: calc(10 * var(--u)) calc(6 * var(--u)) calc(16 * var(--u)); }
+.pack .amt { color: #fff; text-shadow: 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(30,10,60,.5); }
+.pack .buy { border-image: url(assets/Shop/purchase_button.png) 30 fill / calc(28 * var(--u)) stretch; color: #fff; text-shadow: 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(10,70,40,.55); }
+.scrim.shop-pop .modal { width: calc(640 * var(--u)); max-height: 88%; overflow: auto; }
+.scrim.shop-pop .shop-grid { margin-top: calc(10 * var(--u)); }
+.tray button.short .cost, .btn.short { opacity: .75; }
+.tray button.short .cost { color: #ffb4a8; }
