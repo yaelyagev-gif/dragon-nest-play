@@ -1,0 +1,742 @@
+// Dragon Nest · playable first pass.
+// Art: only the supplied pack, loaded by manifest asset ID. Strings, numbers, prices and timers are live UI.
+// Economy and events come from config/*.json (remote-configurable). No advertising of any kind.
+import { Board, nextStep } from "./engine/solver.mjs";
+import { S } from "./strings.js";
+import { createAnalytics } from "./analytics.js";
+import { createBilling } from "./billing.js";
+import * as DPR from "./dailywins.js";
+import * as LIVES from "./lives.js";
+
+const BUILD = "0.2.3-test";
+const app = document.getElementById("app");
+const $ = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const fmt = (n) => Math.round(n).toLocaleString("en-US");
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+
+let M, ECON, LIVE, LEVELS, save, track, billing;
+const A = (id) => { const a = M.byId[id]; if (!a) { console.warn("missing asset", id); return ""; } return "assets/" + a.path; };
+
+// ---------------------------------------------------------------- save
+const SAVE_KEY = "dragon-nest.save.v1";
+function loadSave() {
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch {}
+  return s || { v: 1, level: 1, coins: ECON.startingCoins, attempts: {}, gift: { index: 0, last: null }, inventory: {}, hatchlings: ["dragon_mint"], playerId: (crypto.randomUUID?.() || String(Math.random()).slice(2)), dpr: null, dprApplied: [], dprOutbox: [], lives: null, settings: { reducedMotion: false, testTools: false, unlockAll: false }, seenTips: {}, firstAttemptWins: 0 };
+}
+function migrate(s) { if (!s.lives) s.lives = LIVES.fresh(ECON.lives); if (s.dpr && !s.dpr.grants) s.dpr = null; return s; }
+function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
+function addCoins(n, source) { save.coins += n; persist(); refreshCoins(); track("coin_earn", { amount: n, source, balance: save.coins }); }
+function spendCoins(n, sink) { if (save.coins < n) return false; save.coins -= n; persist(); refreshCoins(); track("coin_spend", { amount: n, sink, balance: save.coins }); return true; }
+
+const unlocked = (feature) => save.settings.unlockAll || save.level >= (ECON.featureUnlocks[feature] ?? 1);
+const boosterUnlocked = (k) => save.settings.unlockAll || save.level >= ECON.boosters[k].unlockLevel;
+const eventOn = (ev) => LIVE[ev].live || LIVE[ev].previewInTestBuild;
+
+// ---------------------------------------------------------------- level data
+function levelData(num) {
+  const row = LEVELS.levels[Math.min(num, LEVELS.levels.length) - 1];
+  const o = Object.fromEntries(LEVELS.fields.map((f, i) => [f, row[i]]));
+  o.regions = [...o.regions].map((c) => c.charCodeAt(0) - 97);
+  o.solution = [...o.solution].map(Number);
+  return o;
+}
+const COLORS = ["mint", "violet", "coral", "sky", "gold", "rose"];
+/** region -> tile colour. Up to 6 regions get distinct colours; bigger boards repeat colours so that
+ *  touching regions never share one (the manifest says to repeat tiles), and borders mark every region. */
+function colourRegions(n, regions) {
+  if (n <= 6) return [...Array(n).keys()].map((g) => COLORS[g]);
+  const adj = Array.from({ length: n }, () => new Set());
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
+    const g = regions[r * n + c];
+    for (const [dr, dc] of [[0, 1], [1, 0], [1, 1], [1, -1]]) {
+      const rr = r + dr, cc = c + dc;
+      if (rr < n && cc >= 0 && cc < n && regions[rr * n + cc] !== g) { adj[g].add(regions[rr * n + cc]); adj[regions[rr * n + cc]].add(g); }
+    }
+  }
+  const out = [], used = {};
+  const order = [...Array(n).keys()].sort((a, b) => adj[b].size - adj[a].size);
+  for (const g of order) {
+    const taken = new Set([...adj[g]].map((h) => out[h]).filter(Boolean));
+    const free = COLORS.filter((c) => !taken.has(c)).sort((a, b) => (used[a] || 0) - (used[b] || 0));
+    out[g] = free[0] || COLORS[g % 6];
+    used[out[g]] = (used[out[g]] || 0) + 1;
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- shared UI
+// In-puzzle header (level + coins). The lobby, Shop and Events use topBar() below.
+function hud(title) {
+  return $(`<div class="hud"><div class="plate title">${title}</div><div class="plate coins"><img src="${A("HUD/coin_icon")}" alt=""><span data-coins>${fmt(save.coins)}</span></div></div>`);
+}
+const refreshCoins = () => app.querySelectorAll("[data-coins]").forEach((e) => (e.textContent = fmt(save.coins)));
+
+// ---------------------------------------------------------------- lives
+const LC = () => ECON.lives;
+function settleLives() {
+  const before = save.lives?.count;
+  save.lives = LIVES.settle(save.lives, Date.now(), LC());
+  if (before != null && save.lives.count > before) track?.("life_refill", { lives: save.lives.count, gained: save.lives.count - before, source: "timer" });
+  persist();
+  return save.lives;
+}
+function livesText() {
+  const L = settleLives(), ms = LIVES.msToNext(L, Date.now());
+  return { count: `${L.count}/${LC().max}`, timer: ms == null ? S.livesFull : LIVES.mmss(ms) };
+}
+function refreshLives() {
+  const t = livesText();
+  app.querySelectorAll("[data-lives]").forEach((e) => (e.textContent = t.count));
+  app.querySelectorAll("[data-lives-timer]").forEach((e) => (e.textContent = t.timer));
+}
+setInterval(() => { if (save && ECON) refreshLives(); }, 1000);
+
+/** Top bar (Mockups/01_lobby): avatar + settings at upper left, lives and Coins in the middle, Daily Gift at upper right. */
+function topBar() {
+  const t = livesText();
+  const bar = $(`<header class="topbar">
+    <button class="tb-avatar" aria-label="${S.profileAndSettings}"><img class="fr" src="${A("HUD/avatar_frame")}" alt=""><img class="av" src="${A("HUD/avatar_mint")}" alt=""><img class="gear" src="${A("HUD/settings_icon")}" alt=""></button>
+    <button class="tb-plate tb-lives" aria-label="${S.lives}"><img src="${A("HUD/heart_full")}" alt=""><b data-lives>${t.count}</b><span data-lives-timer>${t.timer}</span></button>
+    <button class="tb-plate tb-coins" aria-label="${S.coins}"><img src="${A("HUD/coin_icon")}" alt=""><b data-coins>${fmt(save.coins)}</b><img class="plus" src="${A("HUD/coin_plus")}" alt="${S.getCoins}"></button>
+    <button class="tb-gift" aria-label="${S.dailyGift}"><img class="fr" src="${A("HUD/daily_gift_tile")}" alt=""><img class="gi" src="${A("HUD/daily_gift_icon")}" alt="">${giftAvailable() && unlocked("dailyGift") ? `<span class="dot"></span>` : ""}</button>
+  </header>`);
+  bar.querySelector(".tb-avatar").onclick = openSettings;
+  bar.querySelector(".tb-lives").onclick = openLivesInfo;
+  bar.querySelector(".tb-coins").onclick = renderStore;
+  bar.querySelector(".tb-gift").onclick = renderDailyGift;
+  return bar;
+}
+/** Bottom navigation (Mockups): Shop left, Lobby centre, Events right. */
+function nav(current) {
+  const n = $(`<nav class="nav2"></nav>`);
+  for (const [id, label, icon, fn, sub] of [["shop", S.tabShop, "Tabs/shop_icon", renderStore], ["lobby", S.tabLobby, "Tabs/lobby_icon", renderLobby], ["events", S.tabEvents, "Tabs/events_icon", renderEvents, S.comingSoon]]) {
+    const b = $(`<button class="${id === current ? "on" : ""}" ${id === current ? 'aria-current="page"' : ""} data-tab="${id}"><img class="ico ico-${id}" src="${A(icon)}" alt=""><span class="lbl">${label}</span>${sub ? `<span class="tab-badge">${sub}</span>` : ""}</button>`);
+    if (sub) b.setAttribute("aria-label", `${label}, ${sub}`);
+    b.onclick = fn;
+    n.append(b);
+  }
+  return n;
+}
+function openLivesInfo() {
+  const L = settleLives(), ms = LIVES.msToNext(L, Date.now());
+  const items = [$(`<h1>${S.lives}</h1>`), $(`<div class="reward"><img src="${A("HUD/heart_full")}" alt=""><span data-lives>${L.count}/${LC().max}</span></div>`),
+    $(`<p class="sub">${ms == null ? S.livesFullBody : S.livesNext(LC().refillMinutes)} ${ms == null ? "" : `<b data-lives-timer>${LIVES.mmss(ms)}</b>`}</p>`), $(`<p class="note">${S.livesRule(LC().max, LC().refillMinutes)}</p>`)];
+  if (LC().bundle && L.count + LC().bundle.lives <= LC().max) items.push(buyFiveLivesButton(() => app.querySelector(".scrim")?.remove()));
+  if (L.count < LC().max) items.push(restoreLifeButton(() => app.querySelector(".scrim")?.remove()));
+  modal(items);
+}
+/** Buy 5 lives with Coins (Yael, 6 Dec). Only offered while all 5 fit under the cap. */
+function buyFiveLivesButton(after) {
+  const B = LC().bundle;
+  const b = button(`<img src="${A("HUD/heart_full")}" alt="">${S.buyLives(B.lives, fmt(B.cost))}`, "purchase wide", () => {
+    if (settleLives().count + B.lives > LC().max) return toast(S.livesNoRoom, true);
+    if (!spendCoins(B.cost, "lives_bundle")) return toast(S.notEnoughCoins, true);
+    save.lives = LIVES.add(save.lives, B.lives, Date.now(), LC()); persist();
+    track("life_refill", { lives: save.lives.count, gained: B.lives, source: "lives_bundle", cost: B.cost });
+    refreshLives(); after?.();
+  });
+  b.disabled = save.coins < B.cost;
+  return b;
+}
+/** Restore one life with the fixed-price Restore Life booster (inventory first, else Coins). */
+function restoreLifeButton(after) {
+  const heal = ECON.boosters.heal;
+  const b = button(`<img src="${A("HUD/heart_full")}" alt="">${S.restoreLife(fmt(heal.cost))}`, "alt wide", () => {
+    if (settleLives().count >= LC().max) return after?.();
+    const paid = payFor("heal");
+    if (!paid) return toast(S.notEnoughCoins, true);
+    save.lives = LIVES.add(save.lives, 1, Date.now(), LC()); persist();
+    track("booster_use", { booster: "heal", cost: paid === "coins" ? heal.cost : 0, paid_with: paid, from: "lives" });
+    track("life_refill", { lives: save.lives.count, gained: 1, source: "restore_life" });
+    refreshLives(); after?.();
+  });
+  b.disabled = !(save.inventory.heal || save.coins >= heal.cost);
+  return b;
+}
+function screen(cls) { app.innerHTML = ""; const s = $(`<div class="screen ${cls}"></div>`); app.append(s); app.append($(`<div class="devtag">Dragon Nest ${BUILD} · friends preview · no ads</div>`)); return s; }
+let toastTimer;
+function toast(msg, global) {
+  let t = app.querySelector(".toast");
+  if (!t) { t = $(`<div class="toast" role="status"></div>`); app.append(t); }
+  if (global) t.style.top = "45%";
+  t.textContent = msg; clearTimeout(toastTimer); toastTimer = setTimeout(() => (t.textContent = ""), 3200);
+}
+function modal(inner, { closable = true, onClose } = {}) {
+  const sc = $(`<div class="scrim" role="dialog" aria-modal="true"><div class="modal panel"></div></div>`);
+  const m = sc.firstElementChild;
+  if (closable) { const x = $(`<button class="x" aria-label="${S.close}"><img src="${A("UI/icon_close_dark")}" alt=""></button>`); x.onclick = () => { sc.remove(); onClose?.(); }; m.append(x); }
+  m.append(...(Array.isArray(inner) ? inner : [inner]));
+  app.append(sc);
+  return sc;
+}
+function button(label, cls, fn) { const b = $(`<button class="btn ${cls || ""}">${label}</button>`); b.onclick = fn; return b; }
+function confetti() {
+  if (save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $(`<div class="confetti"></div>`);
+  for (let i = 0; i < 18; i++) {
+    const img = document.createElement("img");
+    img.src = A(i % 3 ? "VFX/sparkle" : "VFX/star");
+    Object.assign(img.style, { left: `${10 + Math.random() * 80}%`, top: `${45 + Math.random() * 30}%`, width: `${30 + Math.random() * 40}px`, animationDelay: `${Math.random() * 0.4}s` });
+    c.append(img);
+  }
+  const burst = document.createElement("img"); burst.src = A("VFX/confetti_burst"); Object.assign(burst.style, { left: "15%", top: "18%", width: "70%" }); c.append(burst);
+  app.append(c); setTimeout(() => c.remove(), 2200);
+}
+
+// ---------------------------------------------------------------- loading
+async function boot() {
+  [M, ECON, LIVE, LEVELS] = await Promise.all(["assets/manifest.json", "config/economy.json", "config/liveops.json", "data/levels.json"].map((u) => fetch(u).then((r) => r.json())));
+  M.byId = Object.fromEntries(M.assets.map((a) => [a.id, a]));
+  save = migrate(loadSave());
+  settleLives();
+  track = createAnalytics({ build: BUILD, getSave: () => save });
+  billing = createBilling({ econ: ECON });
+  if (save.settings.reducedMotion) app.classList.add("reduced");
+  const s = screen("loading bg-glade");
+  s.append($(`<img class="logo" src="${A("Branding/wordmark")}" alt="Dragon Nest">`));
+  const bar = $(`<div class="bar" role="progressbar"><img src="${A("UI/progress_track")}" alt=""><div class="fill"><img src="${A("UI/progress_fill")}" alt=""></div></div>`);
+  s.append(bar);
+  const ids = M.assets.filter((a) => a.status === "production").map((a) => a.id);
+  let done = 0;
+  await Promise.all(ids.map((id) => new Promise((res) => { const i = new Image(); i.onload = i.onerror = () => { done++; bar.querySelector(".fill").style.width = `${(100 * done) / ids.length}%`; res(); }; i.src = A(id); })));
+  track("session_start", { level: save.level, coins: save.coins });
+  flushOutbox();
+  renderLobby();
+}
+
+// ---------------------------------------------------------------- lobby (Mockups/01_lobby)
+function renderLobby() {
+  const s = screen("lobby2 bg-glade");
+  s.append(topBar());
+  s.append($(`<img class="wordmark" src="${A("Branding/wordmark")}" alt="Dragon Nest">`));
+  s.append($(`<div class="nest"><img class="egg" src="${A("Lobby/nest_egg")}" alt=""><img class="hero" src="${A("Characters/dragon_mint")}" alt=""></div>`));
+  if (dprOn()) {
+    const st = dprState(), pend = (save.dwPending || []).filter((g) => g.cycle === st.cycle).length;
+    s.append(dailyWinsStrip({ ...st, count: st.count - pend, grants: st.grants.slice(0, st.count - pend) }, DPRC()));
+  }
+  const done = save.level > LEVELS.levels.length;
+  s.append(button(done ? S.allDone : S.playLevel(save.level), "play", () => (done ? toast(S.allDone, true) : startLevel(save.level))));
+  s.append(nav("lobby"));
+  startResetTicker();
+  if (save.dwPending?.length) setTimeout(showGiftPopup, save.settings.reducedMotion ? 0 : 350);
+}
+
+// ---------------------------------------------------------------- Events tab: Coming Soon (Mockups/03_events)
+function renderEvents() {
+  const s = screen("events2 bg-glade");
+  s.append(topBar());
+  const card = $(`<section class="soon"><h1>${S.tabEvents}</h1><img class="art" src="${A("Events/coming_soon_art")}" alt="${S.comingSoon}"></section>`);
+  s.append(card); s.append(nav("events"));
+  track("events_view", { state: "coming_soon" });
+}
+
+// ---------------------------------------------------------------- daily gift (proposal)
+function giftAvailable() { return save.gift.last !== today(); }
+function renderDailyGift() {
+  if (!unlocked("dailyGift") || !eventOn("dailyGift")) return toast(S.unlocksAt(ECON.featureUnlocks.dailyGift), true);
+  const s = screen("gift bg-glade");
+  s.append(topBar());
+  const cfg = LIVE.dailyGift;
+  const card = $(`<div class="card panel below-top"><h1>${S.dailyGift}</h1><p class="sub">${S.dailyGiftSub}</p><img class="hero-art" src="${A("Daily_Gift/gift_box")}" alt=""><div class="days"></div></div>`);
+  const days = card.querySelector(".days");
+  const avail = giftAvailable();
+  cfg.days.forEach((d, i) => {
+    const state = i < save.gift.index ? "claimed" : i === save.gift.index && avail ? "available" : "upcoming";
+    days.append($(`<div class="day" aria-label="${S.day} ${d.day}: ${d.coins} ${S.coins} ${state}"><img src="${A("Daily_Gift/day_" + state)}" alt=""><span>${d.day}</span><small>${fmt(d.coins)}</small></div>`));
+  });
+  const d = cfg.days[save.gift.index % cfg.days.length];
+  const claim = button(avail ? S.claimGift : S.comeBackTomorrow, "wide", () => {
+    if (!giftAvailable()) return;
+    addCoins(d.coins, "daily_gift");
+    for (const [k, v] of Object.entries(d.boosters || {})) save.inventory[k] = (save.inventory[k] || 0) + v;
+    save.gift = { index: (save.gift.index + 1) % cfg.days.length, last: today() };
+    persist();
+    track("event_claim", { event: "daily_gift", day: d.day, coins: d.coins, boosters: d.boosters || null });
+    confetti();
+    renderDailyGift();
+    toast(S.claimed(d.coins, d.boosters), true);
+  });
+  claim.disabled = !avail;
+  card.append(claim);
+  s.append(card); s.append(nav("lobby"));
+}
+
+// ---------------------------------------------------------------- Daily Wins (proposal)
+const DPRC = () => LIVE.dailyWins;
+function dprState() { save.dpr = DPR.current(save.dpr, Date.now(), DPRC()); return save.dpr; }
+const dprOn = () => eventOn("dailyWins") && unlocked("dailyWins");
+const rewardIcon = (rw) => (rw.type === "coins" ? A("HUD/coin_icon") : A(ECON.boosters[rw.booster].asset));
+const rewardLabel = (rw) => (rw.type === "coins" ? `${fmt(rw.amount)} ${S.coins}` : rw.amount > 1 ? `${rw.amount} × ${ECON.boosters[rw.booster].label}` : `1 ${ECON.boosters[rw.booster].label}`);
+/** A won gift waits, unopened, until the player is back in the lobby (Yael, 6 Dec). */
+function applyGrant(g, source) {
+  save.dwPending ||= [];
+  if (save.dprApplied.includes(g.gameId) || save.dwPending.some((x) => x.gameId === g.gameId)) return false; // idempotent on this device too
+  save.dwPending.push({ ...g, cycle: save.dpr.cycle, authority: source });
+  track("event_grant", { event: "daily_wins", slot: g.slot, cycle: save.dpr.cycle, game_id: g.gameId, authority: source });
+  persist();
+  return true;
+}
+/** Credit a gift when the player opens and collects it in the lobby pop-up. */
+function collectGift(g) {
+  save.dwPending = (save.dwPending || []).filter((x) => x.gameId !== g.gameId);
+  if (save.dprApplied.includes(g.gameId)) return persist();
+  save.dprApplied = [...save.dprApplied.slice(-50), g.gameId];
+  const rw = g.reward;
+  if (rw.type === "coins") addCoins(rw.amount, "daily_wins");
+  else { save.inventory[rw.booster] = (save.inventory[rw.booster] || 0) + rw.amount; track("booster_grant", { booster: rw.booster, amount: rw.amount, source: "daily_wins" }); }
+  track("event_claim", { event: "daily_wins", slot: g.slot, reward: rw, cycle: g.cycle, game_id: g.gameId, authority: g.authority, auto: false });
+  persist();
+}
+/** Lobby pop-up: the closed gift first, then what was inside, then Collect. One pop-up per gift won. */
+function showGiftPopup() {
+  const g = (save.dwPending || [])[0];
+  if (!g || app.querySelector(".scrim")) return;
+  const n = DPR.slotCount(DPRC());
+  const sc = modal([$(`<h1>${S.giftWon(g.slot, n)}</h1>`), $(`<p class="sub">${S.giftTapToOpen}</p>`), $(`<img class="art gift-closed" src="${A("Daily_Wins/mystery_gift")}" alt="${S.giftN(g.slot)}">`)], { closable: false });
+  const box = sc.querySelector(".modal");
+  const open = button(S.openGift, "purchase wide", () => {
+    track("gift_open", { event: "daily_wins", slot: g.slot });
+    box.classList.add("gift-revealed");
+    box.querySelector(".sub").textContent = S.giftInside;
+    const art = box.querySelector(".gift-closed");
+    art.src = g.reward.type === "coins" ? A(coinArt(g.reward.amount)) : A(ECON.boosters[g.reward.booster].asset);
+    art.className = "art gift-reward"; art.alt = rewardLabel(g.reward);
+    open.replaceWith($(`<div class="reward">${g.reward.type === "coins" ? `<img src="${A("HUD/coin_icon")}" alt="">+${fmt(g.reward.amount)} ${S.coins}` : `+${rewardLabel(g.reward)}`}</div>`), collect);
+    confetti();
+  });
+  const collect = button(S.collect, "wide", () => { collectGift(g); sc.remove(); refreshCoins(); renderLobby(); });
+  box.append(open);
+  box.querySelector(".gift-closed").onclick = () => open.click();
+}
+/** Coin reward art from the supplied pack, sized to the amount. */
+const coinArt = (amt) => (amt >= 15 ? "Shop/pack_8500" : amt >= 10 ? "Shop/pack_3000" : "HUD/coin_icon");
+/** Report a win (only wins count for Daily Wins). The server is the authority when reachable;
+ *  offline, the same shared rules run locally and the report waits in an outbox for the server. */
+async function reportGame(outcome) {
+  if (!dprOn()) return null;
+  const gameId = `${save.playerId}:${G.num}:${G.attempt}:${Math.round(G.start)}`;
+  const body = { playerId: save.playerId, gameId, outcome, level: G.num };
+  if (outcome !== "win") return null; // losses never touch Daily Wins progress
+  try {
+    const r = await fetch("api/daily-wins/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
+    if (!r.ok) throw new Error(r.status);
+    const res = await r.json();
+    save.dpr = res.state; persist();
+    if (res.grant) { applyGrant(res.grant, "server"); return res.grant; }
+    return null;
+  } catch {
+    const res = DPR.completeGame(dprState(), { playerId: save.playerId, gameId, outcome }, Date.now(), DPRC());
+    save.dpr = res.state;
+    save.dprOutbox = [...save.dprOutbox, body].slice(-20);
+    persist();
+    if (res.grant) { applyGrant(res.grant, "local-offline"); return res.grant; }
+    return null;
+  }
+}
+async function flushOutbox() {
+  if (!save.dprOutbox?.length) return;
+  const keep = [];
+  for (const b of save.dprOutbox) {
+    try { const r = await fetch("api/daily-wins/complete", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(b) }); if (!r.ok) throw 0; const res = await r.json(); save.dpr = res.state; }
+    catch { keep.push(b); }
+  }
+  save.dprOutbox = keep; persist();
+}
+const hm = (ms) => { const m = Math.max(0, Math.floor(ms / 60000)); return S.resetsIn(Math.floor(m / 60), m % 60); };
+let dprTimer;
+/** Daily Wins strip (Mockups/01_lobby): five generic gifts; the next one highlighted, earned ones checked.
+ *  What a gift holds stays hidden until it is earned (it is shown in the win screen then). */
+function dailyWinsStrip(st, cfg) {
+  const n = DPR.slotCount(cfg), won = Math.min(st.count, n);
+  const strip = $(`<section class="dw2" aria-label="${S.dailyWinsTitle}"><div class="dw2-head"><h2>${S.dailyWinsTitle}</h2><div class="dw2-meta"><span data-dw-count>${won}/${n}</span> <span class="sep">|</span> <span data-reset>${hm(DPR.msToReset(Date.now(), cfg))}</span></div></div><div class="dw2-slots"></div></section>`);
+  const row = strip.querySelector(".dw2-slots");
+  for (const sl of DPR.slotStates(st, cfg)) {
+    const label = sl.state === "earned" ? `${S.giftN(sl.slot)}: ${sl.reward ? rewardLabel(sl.reward) : ""}, ${S.slotState.earned}` : `${S.giftN(sl.slot)}, ${S.slotState[sl.state]}`;
+    row.append($(`<div class="dw2-slot ${sl.state}" data-state="${sl.state}" role="img" aria-label="${label}"><img class="bg" src="${A("Daily_Wins/slot_" + sl.state)}" alt=""><img class="gift" src="${A("Daily_Wins/mystery_gift")}" alt="">${sl.state === "earned" ? `<img class="check" src="${A("Daily_Wins/earned_check")}" alt="">` : ""}<span class="n">${sl.slot}</span></div>`));
+  }
+  strip.onclick = () => modal([$(`<h1>${S.dailyWinsTitle}</h1>`), $(`<p class="sub">${S.dprRule}</p>`), $(`<p class="note">${S.dwHidden}</p>`)]);
+  return strip;
+}
+function startResetTicker() {
+  clearInterval(dprTimer);
+  const cfg = DPRC(), cycle = dprOn() ? dprState().cycle : null;
+  dprTimer = setInterval(() => {
+    const el = app.querySelector("[data-reset]");
+    if (!el) return clearInterval(dprTimer);
+    if (DPR.cycleId(Date.now(), cfg) !== cycle) { clearInterval(dprTimer); return renderLobby(); } // counter and all five gifts refresh together, with a new lineup
+    el.textContent = hm(DPR.msToReset(Date.now(), cfg));
+  }, 15000);
+}
+
+// ---------------------------------------------------------------- collection (proposal)
+function checkHatchlings() {
+  const got = [];
+  for (const [id, lvl] of Object.entries(LIVE.collection.unlockAtLevel)) if (save.level >= lvl && !save.hatchlings.includes(id)) { save.hatchlings.push(id); got.push(id); }
+  if (got.length) { persist(); got.forEach((id) => track("collection_unlock", { hatchling: id })); }
+  return got;
+}
+function renderCollection() {
+  const s = screen("collection bg-glade");
+  s.append(topBar());
+  const card = $(`<div class="card panel below-top"><h1>${S.collectionTitle}</h1><p class="sub">${S.collectionSub}</p><div class="grid2"></div></div>`);
+  const g = card.querySelector(".grid2");
+  for (const [id, lvl] of Object.entries(LIVE.collection.unlockAtLevel)) {
+    const have = save.hatchlings.includes(id);
+    const name = S.dragonNames[id];
+    g.append($(`<div class="tile ${have ? "" : "locked"}"><img class="dragon" src="${A("Characters/" + id)}" alt="${have ? name : S.locked}">${have ? "" : `<img class="lockbadge" src="${A("UI/icon_lock_dark")}" alt="">`}<div>${have ? name : S.unlocksAt(lvl)}</div></div>`));
+  }
+  s.append(card); s.append(nav("lobby"));
+}
+
+// ---------------------------------------------------------------- Shop (Mockups/02_shop)
+function renderStore() {
+  const s = screen("shop2 bg-glade");
+  s.append(topBar());
+  const card = $(`<section class="shop-panel"><h1>${S.tabShop}</h1><div class="shop-grid"></div><p class="note">${S.priceNote}</p></section>`);
+  const g = card.querySelector(".shop-grid");
+  track("store_view", {});
+  for (const p of ECON.store.packs.filter((p) => p.enabled && p.usdCents >= ECON.store.minimumUsdCents)) {
+    const price = billing.displayPrice(p.sku); // localized by the billing provider
+    const t = $(`<div class="pack"><img class="art" src="${A(p.asset)}" alt=""><div class="amt">${fmt(p.coins)} ${S.coins}</div></div>`);
+    const b = $(`<button class="buy">${price}</button>`); b.onclick = () => confirmPurchase(p, price);
+    t.append(b); g.append(t);
+  }
+  s.append(card); s.append(nav("shop"));
+}
+function confirmPurchase(p, price) {
+  track("purchase_start", { sku: p.sku, coins: p.coins, usd_cents: p.usdCents });
+  const sc = modal([
+    $(`<h1>${S.confirmTitle}</h1>`), $(`<p class="sub">${S.confirmBody(fmt(p.coins), price)}</p>`), $(`<img class="art" src="${A(p.asset)}" alt="">`),
+    button(S.buyFor(price), "purchase wide", async () => {
+      sc.remove();
+      const res = await billing.purchase(p.sku);
+      if (res.ok) {
+        addCoins(p.coins, "purchase");
+        track("purchase_success", { sku: p.sku, coins: p.coins, usd_cents: p.usdCents, receipt: res.receipt, validated: res.validated });
+        refreshCoins(); confetti();
+        modal([$(`<h1>${S.thanks}</h1>`), $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(p.coins)} ${S.coins}</div>`), button(S.ok, "wide", () => app.querySelector(".scrim")?.remove())]);
+      } else {
+        track("purchase_fail", { sku: p.sku, reason: res.reason });
+        modal([$(`<h1>${S.purchaseFailed}</h1>`), $(`<p class="sub">${S.failReason[res.reason] || S.failReason.unknown}</p>`), button(S.ok, "wide", () => app.querySelector(".scrim")?.remove())]);
+      }
+    }),
+    button(S.cancel, "alt wide", () => { sc.remove(); track("purchase_cancel", { sku: p.sku }); }),
+  ]);
+}
+
+// ---------------------------------------------------------------- settings (+ test tools)
+function openSettings() {
+  const st = save.settings;
+  const box = $(`<div><h1>${S.settings}</h1></div>`);
+  const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); }; box.append(l); };
+  box.append(button(`${S.hatchlings}`, "alt wide", () => { app.querySelector(".scrim")?.remove(); renderCollection(); }));
+  opt("reducedMotion", S.reducedMotion);
+  box.append($(`<p class="note">${S.languageNote}</p>`));
+  if (st.testTools) {
+    box.append($(`<p class="sub" style="margin-top:4%">${S.testTools}</p>`));
+    opt("unlockAll", S.unlockAll);
+    box.append(button(S.addTestCoins, "alt wide", () => { addCoins(5000, "test_grant"); refreshCoins(); }));
+    box.append(button(S.refillLives, "alt wide", () => { save.lives = LIVES.fresh(LC()); persist(); refreshLives(); }));
+    box.append(button(S.jumpLevel, "alt wide", () => { const v = parseInt(prompt(S.jumpPrompt, save.level), 10); if (v >= 1 && v <= LEVELS.levels.length) { save.level = v; persist(); checkHatchlings(); renderLobby(); app.querySelector(".scrim")?.remove(); } }));
+    box.append(button(S.resetProgress, "alt wide", () => { if (confirm(S.resetConfirm)) { localStorage.removeItem(SAVE_KEY); location.reload(); } }));
+  }
+  modal(box);
+}
+
+// ================================================================= gameplay
+let G = null;
+const EMPTY = 0, PIECE = 1, CROSS = 2, DRAFT = 3;
+
+function startLevel(num) {
+  if (settleLives().count <= 0) return outOfLives(num);
+  const L = levelData(num);
+  const n = L.size;
+  save.attempts[num] = (save.attempts[num] || 0) + 1; persist();
+  G = {
+    num, L, n, regions: L.regions, sol: L.solution, solSet: new Set(L.solution.map((c, r) => r * n + c)),
+    cells: new Int8Array(n * n), meta: new Array(n * n).fill(null), hearts: ECON.heartsPerAttempt,
+    history: [], draft: false, errors: 0, boosters: {}, start: performance.now(), firstPlaceAt: null, lastPlaceAt: null, over: false,
+    attempt: save.attempts[num], colours: colourRegions(n, L.regions),
+  };
+  for (const gi of L.givens) { G.cells[gi] = PIECE; G.meta[gi] = "given"; }
+  track("level_start", levelProps());
+  renderGame();
+  if (num === 1 && !save.seenTips.rules) tutorial();
+  else unlockTips();
+}
+function levelProps() {
+  return { level_id: G.num, puzzle_id: G.L.puzzleId, difficulty: G.L.difficulty, board_size: G.n, level_version: G.L.version, attempt_number: G.attempt, recovery_level: !!G.L.recovery, experiment: "none" };
+}
+function renderGame() {
+  const s = screen("game bg-cavern");
+  s.append(hud(S.level(G.num)));
+  const hearts = $(`<div class="hearts" aria-label="${S.heartsLeft(G.hearts)}"></div>`); s.append(hearts);
+  const home = $(`<button class="home" aria-label="${S.home}"><img src="${A("UI/icon_home")}" alt=""></button>`);
+  home.onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
+  s.append(home);
+  const draft = button(`<img src="${A("UI/icon_draft")}" alt="">${S.draft}`, "draft", () => { G.draft = !G.draft; draft.classList.toggle("on", G.draft); draft.setAttribute("aria-pressed", G.draft); track("booster_use", { ...levelProps(), booster: "draft", cost: 0, on: G.draft }); });
+  s.append(draft);
+  s.append($(`<div class="prompt">${S.findHatchlings}</div>`));
+  const wrap = $(`<div class="boardwrap"><div class="board" role="grid" aria-label="${S.boardLabel(G.n)}"></div></div>`);
+  const board = wrap.firstElementChild;
+  board.style.gridTemplateColumns = `repeat(${G.n}, 1fr)`;
+  board.style.gridTemplateRows = `repeat(${G.n}, 1fr)`;
+  for (let i = 0; i < G.n * G.n; i++) board.append($(`<div class="cell" role="gridcell" data-i="${i}"></div>`));
+  s.append(wrap);
+  bindBoard(board);
+  const tray = $(`<div class="tray"></div>`);
+  for (const k of ["undo", "mouse", "hint", "heal", "reveal"]) {
+    const b = $(`<button data-b="${k}"><img class="icon" src="${A(ECON.boosters[k].asset)}" alt=""><span class="name">${ECON.boosters[k].label}</span><span class="cost"></span></button>`);
+    b.onclick = () => useBooster(k);
+    tray.append(b);
+  }
+  s.append(tray);
+  paint();
+}
+function paint() {
+  if (!G) return;
+  const { n } = G;
+  const hearts = app.querySelector(".hearts");
+  hearts.innerHTML = "";
+  for (let h = 0; h < ECON.heartsPerAttempt; h++) hearts.append($(`<img src="${A(h < G.hearts ? "UI/icon_life" : "UI/icon_life_empty")}" alt="">`));
+  hearts.setAttribute("aria-label", S.heartsLeft(G.hearts));
+  app.querySelectorAll(".cell").forEach((el) => {
+    const i = +el.dataset.i, r = Math.floor(i / n), c = i % n, g = G.regions[i], col = G.colours[g];
+    const parts = [`<img src="${A("Board/tile_" + col)}" alt="">`];
+    // region borders: live UI so every region reads clearly, including repeated colours on 7x7+ boards
+    const bt = r === 0 || G.regions[i - n] !== g, bb = r === n - 1 || G.regions[i + n] !== g, bl = c === 0 || G.regions[i - 1] !== g, br = c === n - 1 || G.regions[i + 1] !== g;
+    const w = Math.max(2, Math.round(app.clientWidth / 240));
+    parts.push(`<span class="edge" style="border-width:${bt ? w : 0}px ${br ? w : 0}px ${bb ? w : 0}px ${bl ? w : 0}px"></span>`);
+    const st = G.meta[i];
+    if (st === "hint" || st === "error" || st === "selected") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
+    if (G.cells[i] === PIECE) {
+      if (st === "given" || st === "revealed") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
+      parts.push(`<img class="dragon" src="${A("Characters/dragon_" + col)}" alt="${S.hatchling}">`);
+    }
+    if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("Board/manual_x")}" alt="${S.crossed}">`);
+    if (G.cells[i] === DRAFT) parts.push(`<img class="mark" src="${A("Board/mark_draft")}" alt="${S.draftMark}">`);
+    el.innerHTML = parts.join("");
+    el.setAttribute("aria-label", `${S.rowCol(r + 1, c + 1)} ${S.colourName[col]}${G.cells[i] === PIECE ? ", " + S.hatchling : G.cells[i] === CROSS ? ", " + S.crossed : ""}`);
+  });
+  app.querySelectorAll(".tray button").forEach((b) => {
+    const k = b.dataset.b, cfg = ECON.boosters[k];
+    const open = boosterUnlocked(k), free = save.inventory[k] || 0;
+    b.querySelector(".cost").textContent = !open ? S.lvl(cfg.unlockLevel) : free ? S.free(free) : fmt(cfg.cost);
+    b.querySelector(".lock")?.remove();
+    if (!open) b.append($(`<img class="lock" src="${A("UI/icon_lock")}" alt="${S.locked}">`));
+    const affordable = free > 0 || save.coins >= cfg.cost;
+    const usable = k === "undo" ? G.history.length > 0 : k === "heal" ? G.hearts < ECON.heartsPerAttempt : true;
+    b.disabled = G.over || !open || !affordable || !usable;
+    b.setAttribute("aria-label", `${cfg.label}, ${b.querySelector(".cost").textContent}`);
+  });
+  refreshCoins();
+}
+const placedCount = () => G.cells.reduce((a, v) => a + (v === PIECE ? 1 : 0), 0);
+const secs = () => Math.round((performance.now() - G.start) / 1000);
+function snapshot() { G.history.push({ cells: Int8Array.from(G.cells), meta: G.meta.slice() }); if (G.history.length > 60) G.history.shift(); }
+
+// input: tap = cross (draft mark in Draft mode), double-tap = place hatchling, drag = cross many
+function bindBoard(board) {
+  let down = null, painted = new Set(), lastTap = { i: -1, t: 0 };
+  const cellAt = (e) => { const el = document.elementFromPoint(e.clientX, e.clientY)?.closest(".cell"); return el && board.contains(el) ? +el.dataset.i : null; };
+  board.addEventListener("pointerdown", (e) => {
+    if (!G || G.over) return;
+    const i = cellAt(e); if (i === null) return;
+    down = { i, moved: false }; painted = new Set();
+    board.setPointerCapture?.(e.pointerId);
+  });
+  board.addEventListener("pointermove", (e) => {
+    if (!down || !G) return;
+    const i = cellAt(e); if (i === null || i === down.i && !down.moved) return;
+    if (!down.moved) { down.moved = true; snapshot(); paintCross(down.i, painted); }
+    paintCross(i, painted);
+  });
+  board.addEventListener("pointerup", (e) => {
+    if (!down || !G) return;
+    const d = down; down = null;
+    if (d.moved) { paint(); return; }
+    const i = d.i, now = performance.now();
+    const dbl = lastTap.i === i && now - lastTap.t < 380;
+    lastTap = { i, t: now };
+    if (dbl) { // second tap of a double-tap: undo the first tap's mark, then place
+      if (G.history.length) { const h = G.history.pop(); G.cells = h.cells; G.meta = h.meta; }
+      lastTap = { i: -1, t: 0 };
+      return tryPlace(i);
+    }
+    if (G.cells[i] === PIECE) return;
+    snapshot();
+    if (G.draft) G.cells[i] = G.cells[i] === DRAFT ? EMPTY : DRAFT;
+    else G.cells[i] = G.cells[i] === CROSS ? EMPTY : CROSS;
+    if (G.meta[i] === "hint" || G.meta[i] === "error") G.meta[i] = null;
+    paint();
+  });
+}
+function paintCross(i, painted) {
+  if (painted.has(i) || G.cells[i] !== EMPTY) return;
+  painted.add(i); G.cells[i] = G.draft ? DRAFT : CROSS;
+  const el = app.querySelector(`.cell[data-i="${i}"]`);
+  if (el) el.insertAdjacentHTML("beforeend", `<img class="mark" src="${A(G.draft ? "Board/mark_draft" : "Board/manual_x")}" alt="">`);
+}
+function tryPlace(i, how = "player") {
+  if (G.cells[i] === PIECE) return;
+  const now = performance.now();
+  const timing = { ms_since_start: Math.round(now - G.start), ms_since_last_place: G.lastPlaceAt ? Math.round(now - G.lastPlaceAt) : null };
+  if (G.solSet.has(i)) {
+    snapshot();
+    G.cells[i] = PIECE; if (how === "reveal") G.meta[i] = "revealed"; else if (G.meta[i] === "hint") G.meta[i] = null;
+    // Placing a hatchling never marks other cells: all X marks are the player's own (Yael, 4 Dec).
+    if (G.firstPlaceAt === null) { G.firstPlaceAt = now; track("first_correct_placement", { ...levelProps(), ...timing }); }
+    G.lastPlaceAt = now;
+    track("piece_place", { ...levelProps(), correct: true, how, ...timing });
+    paint();
+    app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("pop");
+    if (placedCount() === G.n) win();
+  } else {
+    G.hearts--; G.errors++;
+    G.meta[i] = "error"; // shows the error state only; no X is added for the player
+    track("piece_place", { ...levelProps(), correct: false, how, hearts_left: G.hearts, ...timing });
+    paint();
+    const el = app.querySelector(`.cell[data-i="${i}"]`); el?.classList.add("shake");
+    if (G.hearts <= 0) fail(); else toast(S.notHere);
+  }
+}
+
+// ---------------------------------------------------------------- boosters
+function payFor(k) {
+  if (save.inventory[k]) { save.inventory[k]--; persist(); return "inventory"; }
+  return spendCoins(ECON.boosters[k].cost, "booster_" + k) ? "coins" : null;
+}
+function useBooster(k) {
+  if (!G || G.over || !boosterUnlocked(k)) return;
+  const cfg = ECON.boosters[k];
+  if (k === "heal" && G.hearts >= ECON.heartsPerAttempt) return;
+  if (k === "undo" && !G.history.length) return;
+  let effect = null;
+  if (k === "hint") { effect = planHint(); if (!effect) return toast(S.noHint); }
+  if (k === "mouse") { effect = planMouse(cfg.cellsToClear); if (!effect.length) return toast(S.nothingToClear); }
+  if (k === "reveal") { effect = planReveal(); if (effect === null) return; }
+  const paid = payFor(k);
+  if (!paid) return toast(S.notEnoughCoins);
+  G.boosters[k] = (G.boosters[k] || 0) + 1;
+  track("booster_use", { ...levelProps(), booster: k, cost: paid === "coins" ? cfg.cost : 0, paid_with: paid, hearts_left: G.hearts, placed: placedCount() });
+  if (k === "undo") { const h = G.history.pop(); G.cells = h.cells; G.meta = h.meta; }
+  if (k === "heal") G.hearts++;
+  if (k === "mouse") { snapshot(); effect.forEach((i) => (G.cells[i] = CROSS)); toast(S.mouseDone(effect.length)); }
+  if (k === "hint") applyHint(effect);
+  if (k === "reveal") tryPlace(effect, "reveal");
+  paint();
+}
+function logicBoard() {
+  const b = new Board(G.n, G.regions);
+  for (let i = 0; i < G.n * G.n; i++) if (G.cells[i] === PIECE) b.place(i);
+  for (let i = 0; i < G.n * G.n; i++) if (G.cells[i] === CROSS && !G.solSet.has(i)) b.cross(i);
+  return b;
+}
+function planHint() {
+  const wrong = [...G.solSet].find((i) => G.cells[i] === CROSS);
+  if (wrong !== undefined) return { wrong };
+  const st = nextStep(logicBoard());
+  return st || null;
+}
+function applyHint(h) {
+  app.querySelectorAll(".cell").forEach((_, i) => { if (G.meta[i] === "hint") G.meta[i] = null; });
+  if (h.wrong !== undefined) { snapshot(); G.cells[h.wrong] = EMPTY; G.meta[h.wrong] = "hint"; return toast(S.hintWrongCross); }
+  snapshot();
+  for (const i of h.place || []) G.meta[i] = "hint";
+  for (const i of h.cross || []) G.meta[i] = "hint"; // highlight only: the player marks the X
+  toast(S.hintText[h.tech] + " " + (h.place ? S.hintPlace : S.hintMark));
+}
+function planMouse(k) {
+  const free = [];
+  for (let i = 0; i < G.n * G.n; i++) if ((G.cells[i] === EMPTY || G.cells[i] === DRAFT) && !G.solSet.has(i)) free.push(i);
+  // prefer cells next to the player's attention: same rows as existing marks, else random
+  for (let a = free.length - 1; a > 0; a--) { const b = Math.floor(Math.random() * (a + 1)); [free[a], free[b]] = [free[b], free[a]]; }
+  return free.slice(0, k);
+}
+function planReveal() {
+  const left = [...G.solSet].filter((i) => G.cells[i] !== PIECE);
+  if (!left.length) return null;
+  // the region with the most free cells is the one the player is likeliest stuck on
+  left.sort((a, b) => freeIn(G.regions[b]) - freeIn(G.regions[a]));
+  return left[0];
+}
+const freeIn = (g) => G.regions.reduce((a, rg, i) => a + (rg === g && G.cells[i] !== CROSS ? 1 : 0), 0);
+
+// ---------------------------------------------------------------- results
+function win() {
+  G.over = true;
+  const reward = ECON.levelRewards[G.L.difficulty];
+  const first = G.attempt === 1;
+  if (first && !Object.keys(G.boosters).length) save.firstAttemptWins++;
+  save.level = Math.max(save.level, G.num + 1);
+  const unassisted = Object.keys(G.boosters).filter((k) => k !== "draft").length === 0;
+  track("level_complete", { ...levelProps(), seconds: secs(), errors: G.errors, hearts_left: G.hearts, first_attempt: first, unassisted, boosters: G.boosters, reward });
+  addCoins(reward, "level_reward");
+  const grantP = reportGame("win");
+  const newbies = checkHatchlings();
+  persist();
+  confetti();
+  setTimeout(async () => {
+    const grant = await grantP;
+    const items = [$(`<h1>${S.puzzleComplete}</h1>`), $(`<p class="sub">${S.hatchlingsSafe}</p>`), $(`<img class="art" src="${A("Rewards/chest_open")}" alt="">`),
+      $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(reward)} ${S.coins}</div>`)];
+    if (newbies.length) items.push($(`<p class="sub">${S.newHatchling(S.dragonNames[newbies[0]])}</p>`));
+    const next = G.num + 1 <= LEVELS.levels.length;
+    items.push(button(next ? S.nextLevel : S.backToNest, "wide", () => (next ? startLevel(G.num + 1) : renderLobby())));
+    modal(items, { closable: false });
+    track("next_level_prompt", { level_id: G.num });
+  }, save.settings.reducedMotion ? 0 : 650);
+}
+function fail() {
+  G.over = true;
+  track("level_fail", { ...levelProps(), seconds: secs(), errors: G.errors, placed: placedCount(), boosters: G.boosters });
+  // a failed puzzle spends one life (from full, this starts a fresh 10-minute countdown)
+  const spent = LIVES.spend(save.lives, Date.now(), LC()); save.lives = spent.state; persist();
+  track("life_spend", { ...levelProps(), lives_left: save.lives.count });
+  const heal = ECON.boosters.heal;
+  const items = [$(`<h1>${S.outOfHearts}</h1>`), $(`<p class="sub">${S.lifeSpent(save.lives.count, LC().max)}</p>`), $(`<img class="art" src="${A("Characters/dragon_violet")}" alt="">`),
+    button(S.retry, "wide", () => { track("level_retry", { level_id: G.num }); startLevel(G.num); })];
+  if (boosterUnlocked("heal")) {
+    const b = button(`<img src="${A("Boosters/heal")}" alt="">${S.healContinue(fmt(heal.cost))}`, "alt wide", () => {
+      const paid = payFor("heal");
+      if (!paid) return toast(S.notEnoughCoins, true);
+      track("booster_use", { ...levelProps(), booster: "heal", cost: paid === "coins" ? heal.cost : 0, paid_with: paid, from: "fail_screen" });
+      G.hearts = 1; G.over = false; app.querySelector(".scrim")?.remove(); paint();
+    });
+    b.disabled = !(save.inventory.heal || save.coins >= heal.cost);
+    items.push(b);
+  }
+  items.push($(`<p class="note">${S.noAdsNote}</p>`));
+  setTimeout(() => { modal(items, { closable: false }); paint(); }, 400);
+}
+
+/** No lives left: wait for the timer or use Restore Life (fixed price). */
+function outOfLives(num) {
+  track("lives_empty", { level_id: num });
+  const L = settleLives(), ms = LIVES.msToNext(L, Date.now());
+  modal([$(`<h1>${S.noLivesTitle}</h1>`), $(`<img class="art" src="${A("HUD/heart_empty")}" alt="">`),
+    $(`<p class="sub">${S.livesNext(LC().refillMinutes)} <b data-lives-timer>${ms == null ? "" : LIVES.mmss(ms)}</b></p>`),
+    buyFiveLivesButton(() => { app.querySelector(".scrim")?.remove(); startLevel(num); }),
+    restoreLifeButton(() => { app.querySelector(".scrim")?.remove(); startLevel(num); }),
+    button(S.backToNest, "wide", () => { app.querySelector(".scrim")?.remove(); renderLobby(); })]);
+}
+
+// ---------------------------------------------------------------- onboarding
+function tutorial() {
+  const steps = [S.tut1, S.tut2, S.tut3];
+  let k = 0;
+  const box = $(`<div class="tutorial panel" role="note"><div class="t"></div></div>`);
+  const t = box.querySelector(".t");
+  const next = button(S.gotIt, "", () => { k++; if (k >= steps.length) { box.remove(); save.seenTips.rules = true; persist(); track("tutorial_complete", { level_id: 1 }); } else show(); });
+  box.append(next);
+  const show = () => { t.textContent = steps[k]; track("tutorial_step", { step: k + 1 }); };
+  show(); app.append(box);
+}
+function unlockTips() {
+  for (const [k, b] of Object.entries(ECON.boosters)) if (b.unlockLevel === G.num && !save.seenTips[k] && k !== "draft") {
+    save.seenTips[k] = true; persist(); toast(S.unlockedBooster(b.label, fmt(b.cost))); track("feature_unlock", { feature: k, level_id: G.num });
+  }
+}
+
+boot().catch((e) => { app.innerHTML = `<p style="color:#fff;padding:20px">Could not start: ${e.message}</p>`; console.error(e); });

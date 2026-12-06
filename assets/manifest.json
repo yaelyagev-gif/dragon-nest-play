@@ -1,0 +1,2729 @@
+{
+  "title": "Dragon Nest",
+  "version": "1.0",
+  "design_viewport_px": [
+    720,
+    1280
+  ],
+  "ads": false,
+  "assets": [
+    {
+      "id": "Characters/dragon_mint",
+      "category": "Characters",
+      "path": "Characters/dragon_mint.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        58,
+        32,
+        453,
+        480
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "c1d1169c6d678c611fbc3bf69ac516b926aa292099477eac0e7f198899e308de",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Characters/dragon_violet",
+      "category": "Characters",
+      "path": "Characters/dragon_violet.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        103,
+        32,
+        409,
+        480
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "272bd15bb9e4bf979f035e970be8c9ade2bf98066ef7f6e74c8c7813c0feeb23",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Characters/dragon_coral",
+      "category": "Characters",
+      "path": "Characters/dragon_coral.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        53,
+        32,
+        459,
+        480
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ea03c354112f2e70374ee4297e356ae0648944c5a8236ee7c6259e04af19c2e0",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Characters/dragon_sky",
+      "category": "Characters",
+      "path": "Characters/dragon_sky.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        46,
+        480,
+        465
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7e9882c587d371594c4f8f836e74ea1a0b685c98a618145bbbb424c4c2c3c218",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Characters/dragon_gold",
+      "category": "Characters",
+      "path": "Characters/dragon_gold.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        37,
+        32,
+        474,
+        480
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5f9dfcdf718710190f7f11465f52e06264aef8edb8604acacd8bc3bf67f5ebff",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Characters/dragon_rose",
+      "category": "Characters",
+      "path": "Characters/dragon_rose.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        42,
+        480,
+        469
+      ],
+      "purpose": "Placeable hatchling and collection portrait",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ad928ffcba34bc9550c61c1a7124933119d458195df62b20644ada648e61942b",
+      "animation": "Optional runtime idle or placement tween; static source PNG"
+    },
+    {
+      "id": "Backgrounds/nest_glade",
+      "category": "Backgrounds",
+      "path": "Backgrounds/nest_glade.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        1080,
+        1920
+      ],
+      "purpose": "Portrait lobby backdrop",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7486873d7b1e5ba1239bab0b373ef2ae52f9d399517f0ee76277ba4461f3f56f"
+    },
+    {
+      "id": "Backgrounds/crystal_cavern",
+      "category": "Backgrounds",
+      "path": "Backgrounds/crystal_cavern.png",
+      "width": 1080,
+      "height": 1920,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        1080,
+        1920
+      ],
+      "purpose": "Portrait gameplay backdrop",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "0c2379e8c72e9641e17988c3d6d41e4ea8980c4215453fc355470ac5564c3b46"
+    },
+    {
+      "id": "Store/coin",
+      "category": "Store",
+      "path": "Store/coin.png",
+      "width": 256,
+      "height": 256,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        20,
+        16,
+        236,
+        240
+      ],
+      "purpose": "Currency icon",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "3c313a2904fa7f98412ed93f8ca817180e27102996ece2cd81fa956d3f905f59"
+    },
+    {
+      "id": "Daily_Gift/gift_box",
+      "category": "Daily_Gift",
+      "path": "Daily_Gift/gift_box.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        46,
+        32,
+        466,
+        480
+      ],
+      "purpose": "Daily claim hero and lobby entry art",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "93a4906cce5fa9a92ce671f275f16f29ceec9026f5a73852c77bab194ac2a7fa"
+    },
+    {
+      "id": "Rewards/chest_closed",
+      "category": "Rewards",
+      "path": "Rewards/chest_closed.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        57,
+        480,
+        455
+      ],
+      "purpose": "Unclaimed reward chest",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "3b053de0388eb2eed6331f51dcee7b78d7720a63e03e9ff15be7678460eb3580",
+      "animation": "Swap between closed and open after claim; static source PNG"
+    },
+    {
+      "id": "Rewards/chest_open",
+      "category": "Rewards",
+      "path": "Rewards/chest_open.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        38,
+        32,
+        473,
+        480
+      ],
+      "purpose": "Claimed and win reward chest",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "1aac017db373ea6232fb5100625815d25a3f0be3c50893ba7567ef813eb756ae",
+      "animation": "Swap between closed and open after claim; static source PNG"
+    },
+    {
+      "id": "Lobby/nest_egg",
+      "category": "Lobby",
+      "path": "Lobby/nest_egg.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        36,
+        480,
+        475
+      ],
+      "purpose": "Nest motif and collection decoration",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "88a7803b79839b842790ddb409f39c0e8fc29372480ee3347e93ae9c9f7b7d9c"
+    },
+    {
+      "id": "Boosters/mouse_mascot",
+      "category": "Boosters",
+      "path": "Boosters/mouse_mascot.png",
+      "width": 256,
+      "height": 256,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        17,
+        16,
+        239,
+        240
+      ],
+      "purpose": "Eliminate Cells booster mascot",
+      "status": "production",
+      "origin": "original generated 3D raster art",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "d17c6cd678050ae88683d56e0abf378798f454f86618cb126889e7138677fd4e"
+    },
+    {
+      "id": "Branding/wordmark",
+      "category": "Branding",
+      "path": "Branding/wordmark.png",
+      "width": 960,
+      "height": 415,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        74,
+        55,
+        887,
+        351
+      ],
+      "purpose": "English Dragon Nest brand mark",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5d5eced201feaf0490f081fafc17bfd81433114dcc1feefc2a5608331b7e2420"
+    },
+    {
+      "id": "Branding/app_icon",
+      "category": "Branding",
+      "path": "Branding/app_icon.png",
+      "width": 1024,
+      "height": 1024,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        1024,
+        1024
+      ],
+      "purpose": "Square iOS / Android app icon art; apply platform masking at export",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "04715467c5438e1f101e24ee72ed2eccfed9f82219ca1a42b6af5a0866a9e20a"
+    },
+    {
+      "id": "Board/tile_mint",
+      "category": "Board",
+      "path": "Board/tile_mint.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7e987fb0cc29553b7d516546beb37a06555e2483cc49b3597870acc4fd72cb72"
+    },
+    {
+      "id": "Board/tile_violet",
+      "category": "Board",
+      "path": "Board/tile_violet.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "a1163b7fc373c202adec045149dd30601310c28c14122c08c3121a317a875a6a"
+    },
+    {
+      "id": "Board/tile_coral",
+      "category": "Board",
+      "path": "Board/tile_coral.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "867b49af30825d1cbd5d9655a7102c1fb89e1ead07c73c0b3f64891947e1b90d"
+    },
+    {
+      "id": "Board/tile_sky",
+      "category": "Board",
+      "path": "Board/tile_sky.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "27387057e5eda2405795a7b2fffca1046b0debc68dd05282268186090ecf545f"
+    },
+    {
+      "id": "Board/tile_gold",
+      "category": "Board",
+      "path": "Board/tile_gold.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "c4601e60e3a3b27b0cb983e8f24a17485e09f3b34ce97824e45efc4f99806b41"
+    },
+    {
+      "id": "Board/tile_rose",
+      "category": "Board",
+      "path": "Board/tile_rose.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Region tile color; repeat to fill adaptive boards",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "4eba0cd14f642e243cac41028deeb88c796551c8cace3ec31fdc7642ccbc3db9"
+    },
+    {
+      "id": "Board/frame",
+      "category": "Board",
+      "path": "Board/frame.png",
+      "width": 448,
+      "height": 448,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        444,
+        446
+      ],
+      "purpose": "Stretchable board base",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "53f6fb1c1e35c9c67475025a408c521b8b18b9abc89244bdd7f9859f6e1bb3ee",
+      "nine_slice_ltrb_px": [
+        52,
+        52,
+        52,
+        52
+      ]
+    },
+    {
+      "id": "Board/mark_blocked",
+      "category": "Board",
+      "path": "Board/mark_blocked.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        45,
+        45,
+        116,
+        116
+      ],
+      "purpose": "Board or HUD state overlay",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "blocked",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "3f1cef57e2c1d6c87072f5734d00ea1a8678b35c19400667fca961ec16e3f7db"
+    },
+    {
+      "id": "Board/mark_check",
+      "category": "Board",
+      "path": "Board/mark_check.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        33,
+        43,
+        130,
+        115
+      ],
+      "purpose": "Board or HUD state overlay",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "check",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "183a9a6646c3dbec90e75d1f7ad374b51a94eebb7f4b068704c8f0ad46761358"
+    },
+    {
+      "id": "Board/mark_draft",
+      "category": "Board",
+      "path": "Board/mark_draft.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        41,
+        39,
+        121,
+        120
+      ],
+      "purpose": "Board or HUD state overlay",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "draft",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7e7a49a29a47c07b2ce326015f1cc830ceca3d4aee1c79327a241d1371380270"
+    },
+    {
+      "id": "UI/icon_life_empty",
+      "category": "UI",
+      "path": "UI/icon_life_empty.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        33,
+        45,
+        128,
+        126
+      ],
+      "purpose": "Board or HUD state overlay",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "life_empty",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "387b2f7b032614f6b19b2e05fd0f8aa0e55b9685e6ba15e803a3cd166365962f"
+    },
+    {
+      "id": "Board/state_selected",
+      "category": "Board",
+      "path": "Board/state_selected.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "purpose": "Layer over a tile independently of its region color",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "selected",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "cb02006f990f92f375a10031cf6aab92d3a8ff2b07b5521e9cfa80e6d2e88239"
+    },
+    {
+      "id": "Board/state_hint",
+      "category": "Board",
+      "path": "Board/state_hint.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "purpose": "Layer over a tile independently of its region color",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "hint",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5c15560ac0368d76c34ea61d8f0136fab5b2491d90dfc9ef7c3c7baedb97d506"
+    },
+    {
+      "id": "Board/state_error",
+      "category": "Board",
+      "path": "Board/state_error.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "purpose": "Layer over a tile independently of its region color",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "error",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "48373a13d7a7775b1d682512e7d91a3eefe01489e7a48185d51a14049edb5f1c"
+    },
+    {
+      "id": "Board/state_revealed",
+      "category": "Board",
+      "path": "Board/state_revealed.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "purpose": "Layer over a tile independently of its region color",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "revealed",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ed3804903afabe31f42d055bb13b4698455ec1c632afde65aa7b1e881ae7426b"
+    },
+    {
+      "id": "Board/state_given",
+      "category": "Board",
+      "path": "Board/state_given.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        9,
+        9,
+        183,
+        183
+      ],
+      "purpose": "Layer over a tile independently of its region color",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "given",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "cff9eeabffada3559453d5c54058fb380a77cbe5cb19f4ed1ff71e811ac0d56a"
+    },
+    {
+      "id": "UI/icon_life",
+      "category": "UI",
+      "path": "UI/icon_life.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        33,
+        45,
+        128,
+        126
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "life",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "21e16e74faa10a4c1b682537d562012baa447f0d88c9ee2a66022aa08a2fb365"
+    },
+    {
+      "id": "UI/icon_plus",
+      "category": "UI",
+      "path": "UI/icon_plus.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        43,
+        43,
+        118,
+        118
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "plus",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "f6426cafabe45d418e8ca24a69f3066a746a6ecc8229a27082c39817c319cca8"
+    },
+    {
+      "id": "UI/icon_settings",
+      "category": "UI",
+      "path": "UI/icon_settings.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        32,
+        129,
+        129
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "settings",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "14c6db9b6d310370cd70b7241bc6266c4dde3b4a4a7cc8ae1c60da13f1a15a08"
+    },
+    {
+      "id": "UI/icon_close",
+      "category": "UI",
+      "path": "UI/icon_close.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        45,
+        45,
+        116,
+        116
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "close",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "cd9fe049778500ce1bd275fd1d4ef34df0b1e314fd14cc6ea78ce65c8d09471d"
+    },
+    {
+      "id": "UI/icon_home",
+      "category": "UI",
+      "path": "UI/icon_home.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        35,
+        129,
+        117
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "home",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "4a10ef1497bd310f2dbf1fc558223ff34a336f8851ee497c092606d18e6799fd"
+    },
+    {
+      "id": "UI/icon_store",
+      "category": "UI",
+      "path": "UI/icon_store.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        40,
+        30,
+        121,
+        121
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "store",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5d9eb6236ee43d12a85610fa411c32e3df162818696ac0ee45e3d5ef77f90a8c"
+    },
+    {
+      "id": "UI/icon_lock",
+      "category": "UI",
+      "path": "UI/icon_lock.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        43,
+        30,
+        118,
+        120
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "lock",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7b8f1189844347a845aa28a79023f5bb58600e0972b6d31ac605517b5757a629"
+    },
+    {
+      "id": "UI/icon_check",
+      "category": "UI",
+      "path": "UI/icon_check.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        33,
+        43,
+        130,
+        115
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "check",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "987fed202bf615abe69b54b32fb238b5b0ffa902f1eae265d3393233f719a0e6"
+    },
+    {
+      "id": "UI/icon_draft",
+      "category": "UI",
+      "path": "UI/icon_draft.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        41,
+        39,
+        121,
+        120
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "draft",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "4f0e894bc918f546bbdf9f9e8e3c648dfd2fdc089a218717d2be63c05cf957c3"
+    },
+    {
+      "id": "UI/icon_star",
+      "category": "UI",
+      "path": "UI/icon_star.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        26,
+        24,
+        134,
+        126
+      ],
+      "purpose": "Shared HUD, navigation or control glyph",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "star",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5a16563d0362c36dbdb45b02f5047126045996c560ac8cc040d36410a32ac293"
+    },
+    {
+      "id": "UI/button_primary",
+      "category": "UI",
+      "path": "UI/button_primary.png",
+      "width": 512,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        158
+      ],
+      "purpose": "Textless button surface; place localized text on top",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "primary",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "408c0a3dca4d38d161c548e5fe97b68cdf464f00cb1e202aaa0d50eb19409ccf",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "UI/button_secondary",
+      "category": "UI",
+      "path": "UI/button_secondary.png",
+      "width": 512,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        158
+      ],
+      "purpose": "Textless button surface; place localized text on top",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "secondary",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7721672d0bc8d25c52defcff158ed5ed0604300c7c1bac55060c76aeac7ec2c5",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "UI/button_pressed",
+      "category": "UI",
+      "path": "UI/button_pressed.png",
+      "width": 512,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        158
+      ],
+      "purpose": "Textless button surface; place localized text on top",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "pressed",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "3a0c5a5e38bfe7888d513450a0c2cdc6ffd732a13bb1f3572eb347f3fdcb87e4",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "UI/button_disabled",
+      "category": "UI",
+      "path": "UI/button_disabled.png",
+      "width": 512,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        158
+      ],
+      "purpose": "Textless button surface; place localized text on top",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "disabled",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "6e0a017eeff2d2adfc19833995a548ad281d0c24b7429444963769c9076164be",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "UI/button_purchase",
+      "category": "UI",
+      "path": "UI/button_purchase.png",
+      "width": 512,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        158
+      ],
+      "purpose": "Textless button surface; place localized text on top",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "purchase",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "fb4e045343faabefdaa51b29d84cdb5c60751357f3082e4ab293481550578b55",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "UI/panel",
+      "category": "UI",
+      "path": "UI/panel.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        510
+      ],
+      "purpose": "Stretchable modal or card; use dark text",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "885f07bc2367042eed27f0d88a827c605829f7f70321444806b1c6504fce1926",
+      "nine_slice_ltrb_px": [
+        62,
+        62,
+        62,
+        62
+      ]
+    },
+    {
+      "id": "UI/progress_track",
+      "category": "UI",
+      "path": "UI/progress_track.png",
+      "width": 480,
+      "height": 64,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        476,
+        62
+      ],
+      "purpose": "Progress rail",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "34b4a0c933222c4b22359fcc5b4f23010eedea23203a941358948667b7b9248c",
+      "nine_slice_ltrb_px": [
+        31,
+        30,
+        31,
+        30
+      ]
+    },
+    {
+      "id": "UI/progress_fill",
+      "category": "UI",
+      "path": "UI/progress_fill.png",
+      "width": 480,
+      "height": 64,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        476,
+        62
+      ],
+      "purpose": "Clip to normalized progress",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "d49ab0e140e6011817c1fdfd109b8078488eacd5564a6bb755037fbf29fbd35a",
+      "nine_slice_ltrb_px": [
+        31,
+        30,
+        31,
+        30
+      ]
+    },
+    {
+      "id": "UI/hud_plate",
+      "category": "UI",
+      "path": "UI/hud_plate.png",
+      "width": 512,
+      "height": 128,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        508,
+        126
+      ],
+      "purpose": "Dark HUD surface for level caption and coin balance",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "67a1c8d4e7acad56a5a6773f29ddc3f49018ad24692f822b374340f684285111",
+      "nine_slice_ltrb_px": [
+        46,
+        46,
+        46,
+        46
+      ]
+    },
+    {
+      "id": "UI/nav_selected",
+      "category": "UI",
+      "path": "UI/nav_selected.png",
+      "width": 320,
+      "height": 128,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        316,
+        126
+      ],
+      "purpose": "Active navigation item surface",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "090de8d8ad771c7643161582686b2331b50ceaedcb5302e5d361cd2e1851f449",
+      "nine_slice_ltrb_px": [
+        46,
+        46,
+        46,
+        46
+      ]
+    },
+    {
+      "id": "UI/icon_home_dark",
+      "category": "UI",
+      "path": "UI/icon_home_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        32,
+        35,
+        129,
+        117
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "f65937c0a700ef801a94a5a6c566f04a968cd9d85236eac97dab49f97b55718f"
+    },
+    {
+      "id": "UI/icon_star_dark",
+      "category": "UI",
+      "path": "UI/icon_star_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        26,
+        24,
+        134,
+        126
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "03b2581dd4a12ef591f60f4c509f6ed55ae7eae6cb435ca0ac27e078e2b679f7"
+    },
+    {
+      "id": "UI/icon_store_dark",
+      "category": "UI",
+      "path": "UI/icon_store_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        40,
+        30,
+        121,
+        121
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "e3662e6d2f10e6b340e8cbeae2814c4ea4e582bd5b09eb846381d0bbe54fdae4"
+    },
+    {
+      "id": "UI/icon_close_dark",
+      "category": "UI",
+      "path": "UI/icon_close_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        45,
+        45,
+        116,
+        116
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "593677e75b4a16cee3ad4608cc59c16775a8ff691993b39b2e5342a53782055e"
+    },
+    {
+      "id": "UI/icon_check_dark",
+      "category": "UI",
+      "path": "UI/icon_check_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        33,
+        43,
+        130,
+        115
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "338c0d917414c1a7a1e4d837842b6b8de391ddc37bffaab40dcd7f4c092dde4a"
+    },
+    {
+      "id": "UI/icon_lock_dark",
+      "category": "UI",
+      "path": "UI/icon_lock_dark.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        43,
+        30,
+        118,
+        120
+      ],
+      "purpose": "Dark glyph for light surfaces",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "463d97be9ac00d00d6b577cd8cc4c12bf0eac8ac81e2c5cbb79ca5b3dc871ca4"
+    },
+    {
+      "id": "UI/modal_scrim",
+      "category": "UI",
+      "path": "UI/modal_scrim.png",
+      "width": 32,
+      "height": 32,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        0,
+        0,
+        32,
+        32
+      ],
+      "purpose": "Fullscreen modal backdrop",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "49e3c1e4b79cd2f85f2e66de19a91dee40add0d0527f67e0897535af7b7ece92"
+    },
+    {
+      "id": "Boosters/undo",
+      "category": "Boosters",
+      "path": "Boosters/undo.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Booster tray icon",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "5fd7b4c6d7f42da5da0d5699a9ce6ccd0dfa95e4131f96c52ba80aecb17d1c3c"
+    },
+    {
+      "id": "Boosters/mouse",
+      "category": "Boosters",
+      "path": "Boosters/mouse.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Booster tray icon",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "bb11c623a92b8a7c3fa01cc2670b25004c03668af1a708cc36f6ace11a894392"
+    },
+    {
+      "id": "Boosters/hint",
+      "category": "Boosters",
+      "path": "Boosters/hint.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Booster tray icon",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "2def44216d45a40890e1e2a436713b3a2fefdd0fae037e39ef91c8a08f20bc6c"
+    },
+    {
+      "id": "Boosters/heal",
+      "category": "Boosters",
+      "path": "Boosters/heal.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Booster tray icon",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "f36702f63f415af0afdeeac238e1d0c276a44dd6958110c52d70357f06dbb44f"
+    },
+    {
+      "id": "Boosters/reveal",
+      "category": "Boosters",
+      "path": "Boosters/reveal.png",
+      "width": 192,
+      "height": 192,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        190
+      ],
+      "purpose": "Booster tray icon",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "d996495eff76ed2de953ffa44ee0773e0cc9650a6cce74109484a611d8e75d57"
+    },
+    {
+      "id": "Daily_Play_Rewards/step_pending",
+      "category": "Daily_Play_Rewards",
+      "path": "Daily_Play_Rewards/step_pending.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        156,
+        158
+      ],
+      "purpose": "Reusable state badge for a daily match reward slot",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "pending",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "a2de9b4bfbc94f3d1f4f079f009e63cf8fff720b2db4d8df116e8a6c3a4f9aef"
+    },
+    {
+      "id": "Daily_Play_Rewards/step_current",
+      "category": "Daily_Play_Rewards",
+      "path": "Daily_Play_Rewards/step_current.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        156,
+        158
+      ],
+      "purpose": "Reusable state badge for a daily match reward slot",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "current",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "2befbca9eb83fdf09c52277d5be6125bdac055421996633faa841ec9616aa093"
+    },
+    {
+      "id": "Daily_Play_Rewards/step_complete",
+      "category": "Daily_Play_Rewards",
+      "path": "Daily_Play_Rewards/step_complete.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        156,
+        158
+      ],
+      "purpose": "Reusable state badge for a daily match reward slot",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "complete",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "2ffd91eee05aca48ab0314ce738b45c23c50e2d08b5998276bbfcd03e8a1a6ac"
+    },
+    {
+      "id": "Daily_Play_Rewards/step_locked",
+      "category": "Daily_Play_Rewards",
+      "path": "Daily_Play_Rewards/step_locked.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        156,
+        158
+      ],
+      "purpose": "Reusable state badge for a daily match reward slot",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "locked",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "faec5dcf0834acd503965fa6473128a77d0e237318fb772a35ca6f2357a11cbd"
+    },
+    {
+      "id": "Daily_Gift/day_available",
+      "category": "Daily_Gift",
+      "path": "Daily_Gift/day_available.png",
+      "width": 192,
+      "height": 220,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        218
+      ],
+      "purpose": "Calendar cell surface with runtime day and reward",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "available",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "9492c22ea4e1f42ba0424ba9ad398c2f2434ac7f4759f4a0af362348592d3ff4"
+    },
+    {
+      "id": "Daily_Gift/day_claimed",
+      "category": "Daily_Gift",
+      "path": "Daily_Gift/day_claimed.png",
+      "width": 192,
+      "height": 220,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        218
+      ],
+      "purpose": "Calendar cell surface with runtime day and reward",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "claimed",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "bc9e7e6179299ce215127ae745b6ca432ff84d3bc68d6c85f84e32a15e22565e"
+    },
+    {
+      "id": "Daily_Gift/day_upcoming",
+      "category": "Daily_Gift",
+      "path": "Daily_Gift/day_upcoming.png",
+      "width": 192,
+      "height": 220,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        188,
+        218
+      ],
+      "purpose": "Calendar cell surface with runtime day and reward",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "upcoming",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "c05d2a773c8cc628d55e86f201b25e15bf2853d2abba2322b1005eb97ff4632b"
+    },
+    {
+      "id": "Gameplay/result_win",
+      "category": "Gameplay",
+      "path": "Gameplay/result_win.png",
+      "width": 288,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        284,
+        286
+      ],
+      "purpose": "End-of-level modal badge",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "win",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "a36a24edf4ddd61bb28c6700c623e593ef1a7b26734fdd633f3bb7aa554a393e"
+    },
+    {
+      "id": "Gameplay/result_fail",
+      "category": "Gameplay",
+      "path": "Gameplay/result_fail.png",
+      "width": 288,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        4,
+        3,
+        284,
+        286
+      ],
+      "purpose": "End-of-level modal badge",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "fail",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "1c7593d87b20e834de8b1993b1ca4c5a91f8630f15778760dbea3737ebb06f81"
+    },
+    {
+      "id": "Store/bundle_3000",
+      "category": "Store",
+      "path": "Store/bundle_3000.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        70,
+        101,
+        205,
+        242
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "9a067e41d0bc91307499e08b2f08267ee9151b610aed7114032b17acba75b5f0"
+    },
+    {
+      "id": "Store/bundle_8500",
+      "category": "Store",
+      "path": "Store/bundle_8500.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        70,
+        67,
+        252,
+        242
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "7409f6bcb58d3e0d507932b842cf390077c6b89462a399b071c5432b05882993"
+    },
+    {
+      "id": "Store/bundle_18000",
+      "category": "Store",
+      "path": "Store/bundle_18000.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        70,
+        67,
+        299,
+        242
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "0abfc0874b4d56c05af27701cccf1c797eb2dcb620240acba887424d9209fdab"
+    },
+    {
+      "id": "Store/bundle_39000",
+      "category": "Store",
+      "path": "Store/bundle_39000.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        70,
+        67,
+        346,
+        242
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ba4c0ad26f30eac389fd1213a1778a377568ff71e7ac0b5586f70e57d4f790c1"
+    },
+    {
+      "id": "Store/bundle_105000",
+      "category": "Store",
+      "path": "Store/bundle_105000.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        67,
+        33,
+        317,
+        255
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "ad698ea0ee98cc1bbd4bedc3b202ae3f4485d42b3d1b28af98531a72534695a2"
+    },
+    {
+      "id": "Store/bundle_225000",
+      "category": "Store",
+      "path": "Store/bundle_225000.png",
+      "width": 384,
+      "height": 288,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        70,
+        19,
+        313,
+        269
+      ],
+      "purpose": "Coin pack illustration; amounts and prices are runtime text",
+      "status": "production",
+      "origin": "composite",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "4d49e1bd5ea252a88686c853e802a28198649f96e0cab92e700b26224a7f3670"
+    },
+    {
+      "id": "VFX/sparkle",
+      "category": "VFX",
+      "path": "VFX/sparkle.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        24,
+        24,
+        137,
+        137
+      ],
+      "purpose": "Static particle texture for runtime animation",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "efdd54fa8682426ea1d45099d68d8f122bc6344fbac08a57d510137c574e0321",
+      "animation": "Runtime scale and fade; static source PNG"
+    },
+    {
+      "id": "VFX/star",
+      "category": "VFX",
+      "path": "VFX/star.png",
+      "width": 160,
+      "height": 160,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        26,
+        24,
+        134,
+        126
+      ],
+      "purpose": "Static particle texture for runtime animation",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "defa3da14de4b33181c27dbe44c4e39ef6fdd851c9f0f4e08fb255f03e3bb437",
+      "animation": "Runtime scale and fade; static source PNG"
+    },
+    {
+      "id": "VFX/confetti_burst",
+      "category": "VFX",
+      "path": "VFX/confetti_burst.png",
+      "width": 512,
+      "height": 512,
+      "format": "PNG",
+      "transparent": true,
+      "content_box_xyxy": [
+        53,
+        81,
+        468,
+        472
+      ],
+      "purpose": "Static celebration overlay; scale and fade at runtime",
+      "status": "production",
+      "origin": "original UI artwork",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "91fcbc77e4673652d9300d30ea03a946c79938af4a43e7d1466769e01e886f31",
+      "animation": "Runtime scale and fade; static source PNG"
+    },
+    {
+      "id": "Mockups/01_lobby",
+      "category": "Mockups",
+      "path": "Mockups/01_lobby.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Lobby with brand, hatchlings, events and dedicated Store navigation",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "2482aba8e931c848a1fba730e76b087e202422e259288ac1a413fc081050bac8"
+    },
+    {
+      "id": "Mockups/02_gameplay",
+      "category": "Mockups",
+      "path": "Mockups/02_gameplay.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Illustrative 6\u00d76 board composition, lives, Draft and all five boosters",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "78e2e90ffbb76a468eb866445f0605621480d2121178873ac2231944d54b9c5f"
+    },
+    {
+      "id": "Mockups/03_store",
+      "category": "Mockups",
+      "path": "Mockups/03_store.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Five visible launch packs; optional sixth pack art is included separately",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "528caff3cf7a27179d6fee260270341a8540545513e08a31f3e0db71f8fb8ed6"
+    },
+    {
+      "id": "Mockups/04_daily_gift",
+      "category": "Mockups",
+      "path": "Mockups/04_daily_gift.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Illustrative gift claim and seven-day calendar layout for the separate Daily Gift feature",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "0aeba2f7b16563b04f7c1a5bbe000b465db1fbfa5f7a389535dbcdd6722c2a37"
+    },
+    {
+      "id": "Mockups/05_daily_play_rewards",
+      "category": "Mockups",
+      "path": "Mockups/05_daily_play_rewards.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Illustrative 24-hour cycle with five individual rewards, two already granted",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "e9a3c05f10e3e1a53f2b517a721788971b4a55cd1f790f08bd8e9e98822a728d"
+    },
+    {
+      "id": "Mockups/06_win",
+      "category": "Mockups",
+      "path": "Mockups/06_win.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Win level award and next action",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "fa0b7aa9f578a4b492c6e85e9948a751b6b0bd56e88d9e30a3bb442ef4ea6991"
+    },
+    {
+      "id": "Mockups/07_fail",
+      "category": "Mockups",
+      "path": "Mockups/07_fail.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Fail modal with retry",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "a97054cc71a9e9f771c5ebb0a36f275ba9cd5765bf80017f2615dd2a1448fa12"
+    },
+    {
+      "id": "Mockups/08_collection",
+      "category": "Mockups",
+      "path": "Mockups/08_collection.png",
+      "width": 720,
+      "height": 1280,
+      "format": "PNG",
+      "transparent": false,
+      "content_box_xyxy": [
+        0,
+        0,
+        720,
+        1280
+      ],
+      "purpose": "Illustrative collection with six hatchlings",
+      "status": "reference",
+      "origin": "composited layout with illustrative sample content",
+      "state": "default",
+      "anchor": [
+        0.5,
+        0.5
+      ],
+      "sha256": "b91f0b9cd26d881f965ffbc6e019514e0911d9c33956e42c3e92b471fb60702c"
+    },
+    {
+      "id": "Board/manual_x",
+      "category": "Board",
+      "path": "Board/manual_x.png",
+      "width": 192,
+      "height": 192,
+      "transparent": true,
+      "purpose": "Manual X mark the player places",
+      "state": "default",
+      "status": "production",
+      "sha256": "39259f7d1db72c8942ff096201f512c26484a4e3bd2179fc0bd1d0b858a28c95",
+      "source": "Dragon Nest - Daily Wins Art (4 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/counter_plate",
+      "category": "HUD",
+      "path": "HUD/counter_plate.png",
+      "width": 420,
+      "height": 128,
+      "transparent": true,
+      "status": "production",
+      "sha256": "4ed6a9da9d29792ba1d47a529a8cf05eb536462f2b3f11ea41affc18d4baad5e",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        50,
+        50,
+        50,
+        50
+      ]
+    },
+    {
+      "id": "HUD/avatar_frame",
+      "category": "HUD",
+      "path": "HUD/avatar_frame.png",
+      "width": 192,
+      "height": 192,
+      "transparent": true,
+      "status": "production",
+      "sha256": "896de1154f859d3200b3b3a8702f79795dbcac1e8c36e407902c9e0ada1b2cd3",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/daily_gift_tile",
+      "category": "HUD",
+      "path": "HUD/daily_gift_tile.png",
+      "width": 192,
+      "height": 192,
+      "transparent": true,
+      "status": "production",
+      "sha256": "eeb6727ea6a6fe044d691102a8e2bb45961bb90a85cb5466835686c247f914fc",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/avatar_mint",
+      "category": "HUD",
+      "path": "HUD/avatar_mint.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "c1d1169c6d678c611fbc3bf69ac516b926aa292099477eac0e7f198899e308de",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/daily_gift_icon",
+      "category": "HUD",
+      "path": "HUD/daily_gift_icon.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "93a4906cce5fa9a92ce671f275f16f29ceec9026f5a73852c77bab194ac2a7fa",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/coin_icon",
+      "category": "HUD",
+      "path": "HUD/coin_icon.png",
+      "width": 256,
+      "height": 256,
+      "transparent": true,
+      "status": "production",
+      "sha256": "3c313a2904fa7f98412ed93f8ca817180e27102996ece2cd81fa956d3f905f59",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/heart_full",
+      "category": "HUD",
+      "path": "HUD/heart_full.png",
+      "width": 160,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "f2e8378efd7c1f1dc3c233cfa744f7557c4a268493c017ad09ab69d5d9985856",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/heart_empty",
+      "category": "HUD",
+      "path": "HUD/heart_empty.png",
+      "width": 160,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "9091e8dc70f579b88e6bcba33ede9ba8fefb379cf6947a3b50fa3bc45064b8a2",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/settings_icon",
+      "category": "HUD",
+      "path": "HUD/settings_icon.png",
+      "width": 160,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "14c6db9b6d310370cd70b7241bc6266c4dde3b4a4a7cc8ae1c60da13f1a15a08",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "HUD/coin_plus",
+      "category": "HUD",
+      "path": "HUD/coin_plus.png",
+      "width": 160,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "a953bc1f387e08536d856963b4c466050756d2c82310b7fc4ff94b15c98ef3b4",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Tabs/nav_base",
+      "category": "Tabs",
+      "path": "Tabs/nav_base.png",
+      "width": 520,
+      "height": 184,
+      "transparent": true,
+      "status": "production",
+      "sha256": "7d0b0a710a9b75f87d40af1a044e3758fa49e3fae8a864c1e12963a6388b1778",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        56,
+        56,
+        56,
+        56
+      ]
+    },
+    {
+      "id": "Tabs/tab_active",
+      "category": "Tabs",
+      "path": "Tabs/tab_active.png",
+      "width": 270,
+      "height": 156,
+      "transparent": true,
+      "status": "production",
+      "sha256": "88499fde469891f89c80232726bf0ceb9b770526ebf306c7f724a100b725af69",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        44,
+        44,
+        44,
+        44
+      ]
+    },
+    {
+      "id": "Tabs/coming_soon_badge",
+      "category": "Tabs",
+      "path": "Tabs/coming_soon_badge.png",
+      "width": 270,
+      "height": 84,
+      "transparent": true,
+      "status": "production",
+      "sha256": "9a327148d73d38725b39b6206e60bd28a4afab42c34e5e16a1205a539cd717d6",
+      "source": "Dragon Nest - Lobby UI (updated 6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        30,
+        30,
+        30,
+        30
+      ]
+    },
+    {
+      "id": "Tabs/shop_icon",
+      "category": "Tabs",
+      "path": "Tabs/shop_icon.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ba4c0ad26f30eac389fd1213a1778a377568ff71e7ac0b5586f70e57d4f790c1",
+      "source": "Dragon Nest - Lobby UI (updated 6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Tabs/lobby_icon",
+      "category": "Tabs",
+      "path": "Tabs/lobby_icon.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "88a7803b79839b842790ddb409f39c0e8fc29372480ee3347e93ae9c9f7b7d9c",
+      "source": "Dragon Nest - Lobby UI (updated 6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Tabs/events_icon",
+      "category": "Tabs",
+      "path": "Tabs/events_icon.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "3b053de0388eb2eed6331f51dcee7b78d7720a63e03e9ff15be7678460eb3580",
+      "source": "Dragon Nest - Lobby UI (updated 6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_card",
+      "category": "Shop",
+      "path": "Shop/pack_card.png",
+      "width": 340,
+      "height": 290,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ada97b7e57851a68f83f1a8394fcca3aeb47144c22fb3e0c4314b17b54b704ef",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        45,
+        45,
+        45,
+        45
+      ]
+    },
+    {
+      "id": "Shop/purchase_button",
+      "category": "Shop",
+      "path": "Shop/purchase_button.png",
+      "width": 512,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "fb4e045343faabefdaa51b29d84cdb5c60751357f3082e4ab293481550578b55",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        60,
+        60,
+        60,
+        60
+      ]
+    },
+    {
+      "id": "Shop/panel",
+      "category": "Shop",
+      "path": "Shop/panel.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "885f07bc2367042eed27f0d88a827c605829f7f70321444806b1c6504fce1926",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        62,
+        62,
+        62,
+        62
+      ]
+    },
+    {
+      "id": "Shop/pack_3000",
+      "category": "Shop",
+      "path": "Shop/pack_3000.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "9a067e41d0bc91307499e08b2f08267ee9151b610aed7114032b17acba75b5f0",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_8500",
+      "category": "Shop",
+      "path": "Shop/pack_8500.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "7409f6bcb58d3e0d507932b842cf390077c6b89462a399b071c5432b05882993",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_18000",
+      "category": "Shop",
+      "path": "Shop/pack_18000.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "0abfc0874b4d56c05af27701cccf1c797eb2dcb620240acba887424d9209fdab",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_39000",
+      "category": "Shop",
+      "path": "Shop/pack_39000.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ba4c0ad26f30eac389fd1213a1778a377568ff71e7ac0b5586f70e57d4f790c1",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_105000",
+      "category": "Shop",
+      "path": "Shop/pack_105000.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ad698ea0ee98cc1bbd4bedc3b202ae3f4485d42b3d1b28af98531a72534695a2",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Shop/pack_225000",
+      "category": "Shop",
+      "path": "Shop/pack_225000.png",
+      "width": 384,
+      "height": 288,
+      "transparent": true,
+      "status": "production",
+      "sha256": "4d49e1bd5ea252a88686c853e802a28198649f96e0cab92e700b26224a7f3670",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Events/coming_soon_art",
+      "category": "Events",
+      "path": "Events/coming_soon_art.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "88a7803b79839b842790ddb409f39c0e8fc29372480ee3347e93ae9c9f7b7d9c",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/slot_earned",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/slot_earned.png",
+      "width": 192,
+      "height": 172,
+      "transparent": true,
+      "status": "production",
+      "sha256": "9705e13901c8ef0b37575db49b67a7c250df1cfc5360280de107a80e6246bfbb",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/slot_next",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/slot_next.png",
+      "width": 192,
+      "height": 172,
+      "transparent": true,
+      "status": "production",
+      "sha256": "4e25e5c568287107327956255f44bdba8919a83c42328d76fbd86d24704c49b3",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/slot_upcoming",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/slot_upcoming.png",
+      "width": 192,
+      "height": 172,
+      "transparent": true,
+      "status": "production",
+      "sha256": "17c46431f8c58009cfb87920f3e79520aa2809437f2ce0bbb45a93ad5a58a75a",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/mystery_gift",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/mystery_gift.png",
+      "width": 512,
+      "height": 512,
+      "transparent": true,
+      "status": "production",
+      "sha256": "93a4906cce5fa9a92ce671f275f16f29ceec9026f5a73852c77bab194ac2a7fa",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/earned_check",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/earned_check.png",
+      "width": 160,
+      "height": 160,
+      "transparent": true,
+      "status": "production",
+      "sha256": "ffdf2959818a1e379bda45eb0f9ce8839ba3e096f82f4cde0d3d96e598f043b9",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Daily_Wins/strip_shell",
+      "category": "Daily_Wins",
+      "path": "Daily_Wins/strip_shell.png",
+      "width": 540,
+      "height": 200,
+      "transparent": true,
+      "status": "production",
+      "sha256": "e7cb744d104700b5f0a44bcba88c71cc94dce4967e862b979bb5fb55484353d5",
+      "source": "Dragon Nest - Lobby UI (6 Dec 2026, supplied by Yael)",
+      "nine_slice_ltrb_px": [
+        55,
+        55,
+        55,
+        55
+      ]
+    }
+  ],
+  "store": [
+    {
+      "usd_cents": 199,
+      "coins": 3000,
+      "launch_default": true,
+      "asset": "Store/bundle_3000"
+    },
+    {
+      "usd_cents": 499,
+      "coins": 8500,
+      "launch_default": true,
+      "asset": "Store/bundle_8500"
+    },
+    {
+      "usd_cents": 999,
+      "coins": 18000,
+      "launch_default": true,
+      "asset": "Store/bundle_18000"
+    },
+    {
+      "usd_cents": 1999,
+      "coins": 39000,
+      "launch_default": true,
+      "asset": "Store/bundle_39000"
+    },
+    {
+      "usd_cents": 4999,
+      "coins": 105000,
+      "launch_default": true,
+      "asset": "Store/bundle_105000"
+    },
+    {
+      "usd_cents": 9999,
+      "coins": 225000,
+      "launch_default": false,
+      "asset": "Store/bundle_225000"
+    }
+  ],
+  "coin_reference_per_usd": 1500,
+  "booster_prices_coins": {
+    "undo": 50,
+    "mouse": 100,
+    "hint": 150,
+    "heal": 200,
+    "reveal": 300,
+    "draft": 0
+  },
+  "level_rewards_coins": {
+    "very_easy": 30,
+    "easy": 40,
+    "medium": 60,
+    "hard": 90,
+    "very_hard": 120
+  },
+  "daily_play_rewards": {
+    "cycle_hours": 24,
+    "game_goal": 5,
+    "grant_per_completed_game": true,
+    "count_outcomes": [
+      "win",
+      "loss"
+    ],
+    "reward_types": [
+      "coins",
+      "booster"
+    ],
+    "grant_limit_per_cycle": 5
+  }
+}

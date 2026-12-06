@@ -1,0 +1,125 @@
+{
+  "version": "0.1",
+  "note": "Both events are PROPOSALS awaiting product approval. 'previewInTestBuild' lets the test build show them; 'live' stays false until approved.",
+  "dailyGift": {
+    "status": "approved",
+    "live": true,
+    "previewInTestBuild": true,
+    "resetHourLocal": 0,
+    "missedDayResets": false,
+    "days": [
+      {
+        "day": 1,
+        "coins": 15
+      },
+      {
+        "day": 2,
+        "coins": 20
+      },
+      {
+        "day": 3,
+        "coins": 25
+      },
+      {
+        "day": 4,
+        "coins": 30
+      },
+      {
+        "day": 5,
+        "coins": 35
+      },
+      {
+        "day": 6,
+        "coins": 40
+      },
+      {
+        "day": 7,
+        "coins": 80
+      }
+    ],
+    "approvedBy": "Yael",
+    "approvedAt": "2026-12-04",
+    "note": "Approved 4 Dec; values lowered the same day by the 80% spend rebalance."
+  },
+  "dailyWins": {
+    "status": "approved (mechanic, reset, values per 80% rebalance)",
+    "live": true,
+    "previewInTestBuild": true,
+    "cycleHours": 24,
+    "anchorUtcHour": 0,
+    "anchorNote": "Reset at 00:00 UTC (02:00 Israel time). Approved by Yael 4 Dec.",
+    "countOutcomes": [
+      "win"
+    ],
+    "countNote": "Only wins count. Wins don't need to be consecutive; losses and quits leave progress intact (Yael, 4 and 6 Dec).",
+    "slotCount": 5,
+    "hiddenUntilEarned": true,
+    "newLineupEachCycle": true,
+    "maxBoostersPerLineup": 1,
+    "lineupSalt": "dn-2026-12",
+    "prizePool": [
+      {
+        "type": "coins",
+        "amount": 5,
+        "weight": 4
+      },
+      {
+        "type": "coins",
+        "amount": 10,
+        "weight": 3
+      },
+      {
+        "type": "coins",
+        "amount": 15,
+        "weight": 1
+      },
+      {
+        "type": "booster",
+        "booster": "undo",
+        "amount": 1,
+        "weight": 1
+      },
+      {
+        "type": "booster",
+        "booster": "hint",
+        "amount": 1,
+        "weight": 0.25
+      }
+    ],
+    "poolNote": "Each cycle draws a new hidden lineup of 5 gifts from this pool (at most 1 booster). Expected value ~16 Coins per gift, ~80 per day: same as the approved fixed lineup, so the 80% spend rule holds. Product + Economy own the pool."
+  },
+  "fiveWins": {
+    "status": "returning: new art requested (AR-02)",
+    "live": false,
+    "previewInTestBuild": false,
+    "rules": "5 wins in a row; a loss resets; boosters allowed; chest at step 5",
+    "note": "Will be built when the Five_Wins art arrives."
+  },
+  "collection": {
+    "status": "proposal",
+    "unlockAtLevel": {
+      "dragon_mint": 1,
+      "dragon_violet": 6,
+      "dragon_coral": 15,
+      "dragon_sky": 30,
+      "dragon_gold": 50,
+      "dragon_rose": 80
+    }
+  },
+  "segments": {
+    "all": {}
+  },
+  "experiments": {
+    "AB-01-starting-coins": {
+      "variants": [
+        "300",
+        "600"
+      ],
+      "active": false
+    }
+  },
+  "events": {
+    "tab": "coming_soon",
+    "note": "Events tab shows Coming Soon (Yael, 6 Dec). Daily Gift and Daily Wins live in the lobby."
+  }
+}

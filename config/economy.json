@@ -1,0 +1,117 @@
+{
+  "version": "0.4",
+  "note": "Remote-configurable. Values mirror economy/Dragon-Nest-Economy.xlsx (Economy Inputs). Booster costs are the same on every level, size and difficulty. v0.3: rewards rebalanced so a typical non-payer spends at least 80% of what they earn (Yael, 4 Dec).",
+  "startingCoins": 300,
+  "heartsPerAttempt": 3,
+  "retryCost": 0,
+  "boosters": {
+    "undo": {
+      "cost": 50,
+      "unlockLevel": 3,
+      "asset": "Boosters/undo",
+      "label": "Undo"
+    },
+    "mouse": {
+      "cost": 100,
+      "unlockLevel": 5,
+      "asset": "Boosters/mouse",
+      "label": "Mouse",
+      "cellsToClear": 3
+    },
+    "hint": {
+      "cost": 150,
+      "unlockLevel": 8,
+      "asset": "Boosters/hint",
+      "label": "Hint"
+    },
+    "heal": {
+      "cost": 200,
+      "unlockLevel": 12,
+      "asset": "Boosters/heal",
+      "label": "Heal"
+    },
+    "reveal": {
+      "cost": 300,
+      "unlockLevel": 20,
+      "asset": "Boosters/reveal",
+      "label": "Reveal"
+    },
+    "draft": {
+      "cost": 0,
+      "unlockLevel": 1,
+      "asset": "UI/icon_draft",
+      "label": "Draft"
+    }
+  },
+  "levelRewards": {
+    "VE": 6,
+    "E": 8,
+    "M": 12,
+    "H": 18,
+    "VH": 25
+  },
+  "store": {
+    "minimumUsdCents": 199,
+    "packs": [
+      {
+        "sku": "dn.coins.3000",
+        "usdCents": 199,
+        "coins": 3000,
+        "enabled": true,
+        "asset": "Shop/pack_3000"
+      },
+      {
+        "sku": "dn.coins.8500",
+        "usdCents": 499,
+        "coins": 8500,
+        "enabled": true,
+        "asset": "Shop/pack_8500"
+      },
+      {
+        "sku": "dn.coins.18000",
+        "usdCents": 999,
+        "coins": 18000,
+        "enabled": true,
+        "asset": "Shop/pack_18000"
+      },
+      {
+        "sku": "dn.coins.39000",
+        "usdCents": 1999,
+        "coins": 39000,
+        "enabled": true,
+        "asset": "Shop/pack_39000"
+      },
+      {
+        "sku": "dn.coins.105000",
+        "usdCents": 4999,
+        "coins": 105000,
+        "enabled": true,
+        "asset": "Shop/pack_105000"
+      },
+      {
+        "sku": "dn.coins.225000",
+        "usdCents": 9999,
+        "coins": 225000,
+        "enabled": false,
+        "asset": "Shop/pack_225000"
+      }
+    ]
+  },
+  "featureUnlocks": {
+    "store": 1,
+    "dailyGift": 15,
+    "dailyWins": 1,
+    "collection": 1
+  },
+  "lives": {
+    "max": 10,
+    "refillMinutes": 10,
+    "spentOn": "level_fail (confirmed by Yael, 6 Dec)",
+    "note": "Hard cap 10; +1 every 10 min; countdown saved across app closes; spending from full starts a fresh 10-min countdown (Yael, 6 Dec). Assumption to confirm: a failed puzzle spends 1 life; starting needs 1.",
+    "bundle": {
+      "lives": 5,
+      "cost": 1000,
+      "note": "Buy 5 lives for 1,000 Coins (5 x the fixed 200 Restore Life price, no discount). Offered when all 5 fit under the cap of 10. Yael, 6 Dec."
+    }
+  }
+}
