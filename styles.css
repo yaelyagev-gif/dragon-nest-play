@@ -357,3 +357,5 @@ body { display: flex; justify-content: center; align-items: center; }
 .lobby2 .nest .scratch .sbody { position: absolute; inset: 0; width: 100%; height: 100%; }
 .lobby2 .nest .scratch .spaw { position: absolute; }
 .lobby2 .nest .hero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+/* lobby logo: Lilac Gold (7 Dec) in the same box as the previous wordmark (440 × 190), scaled proportionally */
+.lobby2 .wordmark { height: calc(190 * var(--u)); object-fit: contain; }

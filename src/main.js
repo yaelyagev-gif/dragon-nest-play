@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.18-test";
+const BUILD = "0.2.19-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -222,7 +222,7 @@ async function boot() {
 function renderLobby() {
   const s = screen("lobby2 bg-glade");
   s.append(topBar());
-  s.append($(`<img class="wordmark" src="${A("Branding/wordmark")}" alt="Dragon Nest">`));
+  s.append($(`<img class="wordmark" src="${A(M.byId["Branding/wordmark_lilac_gold"] ? "Branding/wordmark_lilac_gold" : "Branding/wordmark")}" alt="Dragon Nest">`));
   s.append($(`<div class="nest"><img class="egg" src="${A("Lobby/nest_egg")}" alt=""><img class="hero" src="${A("Characters/dragon_mint")}" alt=""></div>`));
   if (dprOn()) {
     const st = dprState(), pend = (save.dwPending || []).filter((g) => g.cycle === st.cycle).length;

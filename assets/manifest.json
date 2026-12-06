@@ -3629,6 +3629,18 @@
       "frame_of": "Characters/board_dragon_violet",
       "sha256": "ad839e7c2ce8c87c4a89db52e6926fa0c4a6ef0e37f94c0f9bf207c73e94366c",
       "source": "Dragon Nest - Board Reactions (7 Dec 2026, supplied by Yael)"
+    },
+    {
+      "id": "Branding/wordmark_lilac_gold",
+      "category": "Branding",
+      "path": "Branding/wordmark_lilac_gold.png",
+      "width": 1200,
+      "height": 600,
+      "transparent": true,
+      "status": "production",
+      "purpose": "lobby logo (replaces Branding/wordmark in the lobby only)",
+      "sha256": "0b250cb627a3084dda853aa18e83652e3dccab1860a331e9df3b8663b6aea6bc",
+      "source": "Dragon Nest - Logo Lilac Gold (7 Dec 2026, supplied by Yael)"
     }
   ],
   "store": [
