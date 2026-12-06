@@ -2977,6 +2977,18 @@
       ],
       "sha256": "c36f4b71148f3f723c5f46ee8a5182d03c37a7a39fec6067c2852c4ec72b0ea0",
       "source": "Dragon Nest - Lobby UI (update 6 Dec 2026 evening, supplied by Yael)"
+    },
+    {
+      "id": "Board/tile_chestnut",
+      "category": "Board",
+      "path": "Board/tile_chestnut.png",
+      "width": 224,
+      "height": 224,
+      "transparent": true,
+      "status": "production",
+      "region_index": 6,
+      "sha256": "944c8fad6a8322bca40167c530b011c1fe259699d8e259700217df16fbee3292",
+      "source": "Dragon Nest - Board Refresh (seven colours, 6 Dec 2026 night, supplied by Yael)"
     }
   ],
   "store": [

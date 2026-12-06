@@ -8,12 +8,15 @@ import { createBilling } from "./billing.js";
 import * as DPR from "./dailywins.js";
 import * as LIVES from "./lives.js";
 import { createHaptics } from "./haptics.js";
+import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.10-test";
+const BUILD = "0.2.11-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
-const buzz = (k) => HAPTIC.play(k);
+const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
+/** board and UI feedback: vibration + sound for the same event */
+const buzz = (k) => { HAPTIC.play(k); SFX.play(k); };
 const $ = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -26,9 +29,9 @@ const SAVE_KEY = "dragon-nest.save.v1";
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch {}
-  return s || { v: 1, level: 1, coins: ECON.startingCoins, attempts: {}, gift: { index: 0, last: null }, inventory: {}, hatchlings: ["dragon_mint"], playerId: (crypto.randomUUID?.() || String(Math.random()).slice(2)), dpr: null, dprApplied: [], dprOutbox: [], lives: null, settings: { reducedMotion: false, haptics: true, testTools: false, unlockAll: false }, seenTips: {}, firstAttemptWins: 0 };
+  return s || { v: 1, level: 1, coins: ECON.startingCoins, attempts: {}, gift: { index: 0, last: null }, inventory: {}, hatchlings: ["dragon_mint"], playerId: (crypto.randomUUID?.() || String(Math.random()).slice(2)), dpr: null, dprApplied: [], dprOutbox: [], lives: null, settings: { reducedMotion: false, haptics: true, sound: true, testTools: false, unlockAll: false }, seenTips: {}, firstAttemptWins: 0 };
 }
-function migrate(s) { if (!s.lives) s.lives = LIVES.fresh(ECON.lives); if (s.dpr && !s.dpr.grants) s.dpr = null; if (s.settings && s.settings.haptics === undefined) s.settings.haptics = true; return s; }
+function migrate(s) { if (!s.lives) s.lives = LIVES.fresh(ECON.lives); if (s.dpr && !s.dpr.grants) s.dpr = null; if (s.settings && s.settings.haptics === undefined) s.settings.haptics = true; if (s.settings && s.settings.sound === undefined) s.settings.sound = true; return s; }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
 function addCoins(n, source) { save.coins += n; persist(); refreshCoins(); track("coin_earn", { amount: n, source, balance: save.coins }); }
 function spendCoins(n, sink) { if (save.coins < n) return false; save.coins -= n; persist(); refreshCoins(); track("coin_spend", { amount: n, sink, balance: save.coins }); return true; }
@@ -45,14 +48,15 @@ function levelData(num) {
   o.solution = [...o.solution].map(Number);
   return o;
 }
-const COLORS = ["mint", "violet", "coral", "sky", "gold", "rose"];
+const COLORS = ["mint", "violet", "coral", "sky", "gold", "rose", "chestnut"]; // 7 distinct (chestnut added 6 Dec): a 7x7 board never repeats a colour
 // Board Refresh (6 Dec): six high-contrast plain tiles, one per region colour
-const TILE = { mint: "leaf", violet: "crystal", coral: "flame", sky: "ripple", gold: "sun", rose: "cloud" };
+const TILE = { mint: "leaf", violet: "crystal", coral: "flame", sky: "ripple", gold: "sun", rose: "cloud", chestnut: "chestnut" };
+const DRAGON = (col) => (col === "chestnut" ? "gold" : col); // six board dragons; the chestnut region shows the gold hatchling
 const MAXM = () => ECON.mistakesAllowed ?? 3;
 /** region -> tile colour. Up to 6 regions get distinct colours; bigger boards repeat colours so that
  *  touching regions never share one (the manifest says to repeat tiles), and borders mark every region. */
 function colourRegions(n, regions) {
-  if (n <= 6) return [...Array(n).keys()].map((g) => COLORS[g]);
+  if (n <= COLORS.length) return [...Array(n).keys()].map((g) => COLORS[g]);
   const adj = Array.from({ length: n }, () => new Set());
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     const g = regions[r * n + c];
@@ -66,7 +70,7 @@ function colourRegions(n, regions) {
   for (const g of order) {
     const taken = new Set([...adj[g]].map((h) => out[h]).filter(Boolean));
     const free = COLORS.filter((c) => !taken.has(c)).sort((a, b) => (used[a] || 0) - (used[b] || 0));
-    out[g] = free[0] || COLORS[g % 6];
+    out[g] = free[0] || COLORS[g % COLORS.length];
     used[out[g]] = (used[out[g]] || 0) + 1;
   }
   return out;
@@ -453,8 +457,9 @@ function confirmPurchase(p, price) {
 function openSettings() {
   const st = save.settings;
   const box = $(`<div><h1>${S.settings}</h1></div>`);
-  const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); if (key === "haptics" && st[key]) buzz("tap"); }; box.append(l); };
+  const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); if ((key === "haptics" || key === "sound") && st[key]) buzz("tap"); }; box.append(l); };
   box.append(button(`${S.hatchlings}`, "alt wide", () => { app.querySelector(".scrim")?.remove(); renderCollection(); }));
+  opt("sound", S.sound);
   opt("haptics", S.haptics);
   box.append(button(S.ftueReplay, "alt wide", () => { delete save.seenTips.ftue; persist(); track("tutorial_replay", {}); app.querySelector(".scrim")?.remove(); startLevel(1); }));
   opt("reducedMotion", S.reducedMotion);
@@ -540,7 +545,7 @@ function paint() {
     if (st === "error" && G.cells[i] === EMPTY) parts.push(`<img class="err-border" src="${A("Board/error_border")}" alt=""><img class="mark err" src="${A("Board/error_x")}" alt="${S.wrongMark}">`);
     if (G.cells[i] === PIECE) {
       if (st === "given" || st === "revealed") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
-      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A("Characters/board_dragon_" + col)}" alt="${S.hatchling}">`);
+      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A("Characters/board_dragon_" + DRAGON(col))}" alt="${S.hatchling}">`);
     }
     if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("Board/manual_x")}" alt="${S.crossed}">`);
     if (G.cells[i] === DRAFT) parts.push(`<img class="mark" src="${A("Board/mark_draft")}" alt="${S.draftMark}">`);
