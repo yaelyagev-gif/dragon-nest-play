@@ -7,9 +7,12 @@ import { createAnalytics } from "./analytics.js";
 import { createBilling } from "./billing.js";
 import * as DPR from "./dailywins.js";
 import * as LIVES from "./lives.js";
+import { createHaptics } from "./haptics.js";
 
-const BUILD = "0.2.3-test";
+const BUILD = "0.2.4-test";
 const app = document.getElementById("app");
+const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
+const buzz = (k) => HAPTIC.play(k);
 const $ = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
 const fmt = (n) => Math.round(n).toLocaleString("en-US");
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -22,9 +25,9 @@ const SAVE_KEY = "dragon-nest.save.v1";
 function loadSave() {
   let s = null;
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch {}
-  return s || { v: 1, level: 1, coins: ECON.startingCoins, attempts: {}, gift: { index: 0, last: null }, inventory: {}, hatchlings: ["dragon_mint"], playerId: (crypto.randomUUID?.() || String(Math.random()).slice(2)), dpr: null, dprApplied: [], dprOutbox: [], lives: null, settings: { reducedMotion: false, testTools: false, unlockAll: false }, seenTips: {}, firstAttemptWins: 0 };
+  return s || { v: 1, level: 1, coins: ECON.startingCoins, attempts: {}, gift: { index: 0, last: null }, inventory: {}, hatchlings: ["dragon_mint"], playerId: (crypto.randomUUID?.() || String(Math.random()).slice(2)), dpr: null, dprApplied: [], dprOutbox: [], lives: null, settings: { reducedMotion: false, haptics: true, testTools: false, unlockAll: false }, seenTips: {}, firstAttemptWins: 0 };
 }
-function migrate(s) { if (!s.lives) s.lives = LIVES.fresh(ECON.lives); if (s.dpr && !s.dpr.grants) s.dpr = null; return s; }
+function migrate(s) { if (!s.lives) s.lives = LIVES.fresh(ECON.lives); if (s.dpr && !s.dpr.grants) s.dpr = null; if (s.settings && s.settings.haptics === undefined) s.settings.haptics = true; return s; }
 function persist() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {} }
 function addCoins(n, source) { save.coins += n; persist(); refreshCoins(); track("coin_earn", { amount: n, source, balance: save.coins }); }
 function spendCoins(n, sink) { if (save.coins < n) return false; save.coins -= n; persist(); refreshCoins(); track("coin_spend", { amount: n, sink, balance: save.coins }); return true; }
@@ -186,6 +189,8 @@ function confetti() {
 
 // ---------------------------------------------------------------- loading
 async function boot() {
+  // light tick on every button; specific events (place, win, gift...) run after this and replace it
+  app.addEventListener("click", (e) => { if (e.target.closest("button, .tb-plate, .tb-avatar, .tb-gift, .dw2")) buzz("tap"); }, true);
   [M, ECON, LIVE, LEVELS] = await Promise.all(["assets/manifest.json", "config/economy.json", "config/liveops.json", "data/levels.json"].map((u) => fetch(u).then((r) => r.json())));
   M.byId = Object.fromEntries(M.assets.map((a) => [a.id, a]));
   save = migrate(loadSave());
@@ -296,6 +301,7 @@ function showGiftPopup() {
   const sc = modal([$(`<h1>${S.giftWon(g.slot, n)}</h1>`), $(`<p class="sub">${S.giftTapToOpen}</p>`), $(`<img class="art gift-closed" src="${A("Daily_Wins/mystery_gift")}" alt="${S.giftN(g.slot)}">`)], { closable: false });
   const box = sc.querySelector(".modal");
   const open = button(S.openGift, "purchase wide", () => {
+    buzz("gift");
     track("gift_open", { event: "daily_wins", slot: g.slot });
     box.classList.add("gift-revealed");
     box.querySelector(".sub").textContent = S.giftInside;
@@ -415,6 +421,7 @@ function confirmPurchase(p, price) {
         addCoins(p.coins, "purchase");
         track("purchase_success", { sku: p.sku, coins: p.coins, usd_cents: p.usdCents, receipt: res.receipt, validated: res.validated });
         refreshCoins(); confetti();
+        buzz("coins");
         modal([$(`<h1>${S.thanks}</h1>`), $(`<div class="reward"><img src="${A("HUD/coin_icon")}" alt="">+${fmt(p.coins)} ${S.coins}</div>`), button(S.ok, "wide", () => app.querySelector(".scrim")?.remove())]);
       } else {
         track("purchase_fail", { sku: p.sku, reason: res.reason });
@@ -429,8 +436,9 @@ function confirmPurchase(p, price) {
 function openSettings() {
   const st = save.settings;
   const box = $(`<div><h1>${S.settings}</h1></div>`);
-  const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); }; box.append(l); };
+  const opt = (key, label) => { const l = $(`<label class="opt">${label}<input type="checkbox" ${st[key] ? "checked" : ""}></label>`); l.querySelector("input").onchange = (e) => { st[key] = e.target.checked; persist(); if (key === "reducedMotion") app.classList.toggle("reduced", st[key]); if (key === "haptics" && st[key]) buzz("tap"); }; box.append(l); };
   box.append(button(`${S.hatchlings}`, "alt wide", () => { app.querySelector(".scrim")?.remove(); renderCollection(); }));
+  opt("haptics", S.haptics);
   opt("reducedMotion", S.reducedMotion);
   box.append($(`<p class="note">${S.languageNote}</p>`));
   if (st.testTools) {
@@ -549,8 +557,8 @@ function bindBoard(board) {
   board.addEventListener("pointermove", (e) => {
     if (!down || !G) return;
     const i = cellAt(e); if (i === null || i === down.i && !down.moved) return;
-    if (!down.moved) { down.moved = true; snapshot(); paintCross(down.i, painted); }
-    paintCross(i, painted);
+    if (!down.moved) { down.moved = true; snapshot(); paintCross(down.i, painted); buzz("mark"); }
+    if (paintCross(i, painted)) buzz("drag");
   });
   board.addEventListener("pointerup", (e) => {
     if (!down || !G) return;
@@ -569,14 +577,16 @@ function bindBoard(board) {
     if (G.draft) G.cells[i] = G.cells[i] === DRAFT ? EMPTY : DRAFT;
     else G.cells[i] = G.cells[i] === CROSS ? EMPTY : CROSS;
     if (G.meta[i] === "hint" || G.meta[i] === "error") G.meta[i] = null;
+    buzz("mark");
     paint();
   });
 }
 function paintCross(i, painted) {
-  if (painted.has(i) || G.cells[i] !== EMPTY) return;
+  if (painted.has(i) || G.cells[i] !== EMPTY) return false;
   painted.add(i); G.cells[i] = G.draft ? DRAFT : CROSS;
   const el = app.querySelector(`.cell[data-i="${i}"]`);
   if (el) el.insertAdjacentHTML("beforeend", `<img class="mark" src="${A(G.draft ? "Board/mark_draft" : "Board/manual_x")}" alt="">`);
+  return true;
 }
 function tryPlace(i, how = "player") {
   if (G.cells[i] === PIECE) return;
@@ -591,14 +601,14 @@ function tryPlace(i, how = "player") {
     track("piece_place", { ...levelProps(), correct: true, how, ...timing });
     paint();
     app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("pop");
-    if (placedCount() === G.n) win();
+    if (placedCount() === G.n) win(); else buzz("place");
   } else {
     G.hearts--; G.errors++;
     G.meta[i] = "error"; // shows the error state only; no X is added for the player
     track("piece_place", { ...levelProps(), correct: false, how, hearts_left: G.hearts, ...timing });
     paint();
     const el = app.querySelector(`.cell[data-i="${i}"]`); el?.classList.add("shake");
-    if (G.hearts <= 0) fail(); else toast(S.notHere);
+    if (G.hearts <= 0) fail(); else { buzz("wrong"); toast(S.notHere); }
   }
 }
 
@@ -676,6 +686,7 @@ function win() {
   const grantP = reportGame("win");
   const newbies = checkHatchlings();
   persist();
+  buzz("win");
   confetti();
   setTimeout(async () => {
     const grant = await grantP;
@@ -694,6 +705,7 @@ function fail() {
   // a failed puzzle spends one life (from full, this starts a fresh 10-minute countdown)
   const spent = LIVES.spend(save.lives, Date.now(), LC()); save.lives = spent.state; persist();
   track("life_spend", { ...levelProps(), lives_left: save.lives.count });
+  buzz("fail");
   const heal = ECON.boosters.heal;
   const items = [$(`<h1>${S.outOfHearts}</h1>`), $(`<p class="sub">${S.lifeSpent(save.lives.count, LC().max)}</p>`), $(`<img class="art" src="${A("Characters/dragon_violet")}" alt="">`),
     button(S.retry, "wide", () => { track("level_retry", { level_id: G.num }); startLevel(G.num); })];

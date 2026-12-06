@@ -24,7 +24,7 @@ export const S = {
   confirmTitle: "Confirm purchase", confirmBody: (c, p) => `${c} Coins for ${p}`, buyFor: (p) => `Buy for ${p}`, cancel: "Cancel",
   thanks: "Thank you!", ok: "OK", purchaseFailed: "Purchase didn't go through",
   failReason: { cancelled: "You cancelled the purchase. Nothing was charged.", network: "No connection to the store. Nothing was charged; try again later.", invalid: "The store couldn't confirm this purchase, so no Coins were added. Nothing was charged.", unavailable: "Purchases aren't available in this web test build.", unknown: "Something went wrong. Nothing was charged." },
-  reducedMotion: "Reduce motion", languageNote: "Language: English (Hebrew planned).",
+  reducedMotion: "Reduce motion", haptics: "Vibration", languageNote: "Language: English (Hebrew planned).",
   testTools: "Test build tools", unlockAll: "Unlock all features", addTestCoins: "+5,000 test Coins", jumpLevel: "Jump to level…", jumpPrompt: "Level number (1-1000)",
   resetProgress: "Reset progress", resetConfirm: "Erase all progress on this device?",
   draft: "Draft", findHatchlings: "Find the hidden hatchlings", boardLabel: (n) => `${n} by ${n} puzzle board`, rowCol: (r, c) => `Row ${r}, column ${c},`,
