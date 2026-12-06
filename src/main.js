@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.15-test";
+const BUILD = "0.2.17-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -242,7 +242,7 @@ function renderLobby() {
 /** Lobby dragon: after ~2 s with no touch it plays a short idle sequence (looks around, blinks, thinks, looks a bit sad, yawns)
  *  and returns to Characters/dragon_mint between sequences. The AR-07 frames share dragon_mint's 512×512 canvas and silhouette,
  *  so only the image source changes: same element, same rect, same pivot, nothing moves. A touch resets to neutral. */
-const IDLE_SEQS = [["look_left", "look_right"], ["blink"], ["think"], ["look_right", "blink"], ["sad"], ["look_left", "think"], ["yawn"], ["blink", "sad"]];
+const IDLE_SEQS = [["look_left", "look_right"], ["blink"], ["think", "scratch"], ["look_right", "blink"], ["sad"], ["look_left", "think"], ["yawn"], ["blink", "sad"]];
 const IDLE_HOLD = { blink: 120, yawn: 1100, look_left: 650, look_right: 650, think: 800, sad: 800 };
 function lobbyIdle(scr) {
   const hero = scr.querySelector(".nest .hero"); if (!hero) return;
@@ -250,7 +250,9 @@ function lobbyIdle(scr) {
   const real = IDLE_SEQS.flat().some(have);
   const still = save.settings.reducedMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (real) for (const f of new Set(IDLE_SEQS.flat())) if (have(f)) { const im = new Image(); im.src = A("Lobby/dragon_" + f); } // preload: no flicker on swap
-  let timer = null, seq = 0;
+  let timer = null, seq = 0, scratch = null;
+  const canScratch = real && have("think") && !!M.byId["Lobby/dragon_think_scratch_body"] && !!M.byId["Lobby/dragon_think_scratch_paw"];
+  if (canScratch && !still) for (const id of ["Lobby/dragon_think_scratch_body", "Lobby/dragon_think_scratch_paw"]) { const im = new Image(); im.src = A(id); }
   const show = (f) => {
     if (real) hero.src = A(f ? "Lobby/dragon_" + f : "Characters/dragon_mint");
     else hero.dataset.mood = f && !still ? f : ""; // stand-in tilt only when there are no expression frames
@@ -258,18 +260,75 @@ function lobbyIdle(scr) {
   };
   const run = () => {
     if (!hero.isConnected) return;
-    const s = IDLE_SEQS[seq++ % IDLE_SEQS.length].filter((f) => !real || have(f));
+    const s = IDLE_SEQS[seq++ % IDLE_SEQS.length].filter((f) => (f === "scratch" ? canScratch && !still : !real || have(f)));
     let i = 0;
     const next = () => {
       if (!hero.isConnected) return;
+      if (i < s.length && s[i] === "scratch") { i++; scratch = headScratch(hero, () => { scratch = null; timer = setTimeout(next, 450); }); return; } // hold think briefly after the gesture
       if (i < s.length) { const f = s[i++]; show(f); timer = setTimeout(next, (IDLE_HOLD[f] || 700) + (f === "blink" ? 0 : Math.random() * 150)); }
       else { show(null); timer = setTimeout(run, 1800 + Math.random() * 1500); } // back to the original between sequences
     };
     next();
   };
-  const arm = () => { clearTimeout(timer); show(null); timer = setTimeout(run, 2000); };
-  scr.addEventListener("pointerdown", arm, true);
+  const arm = () => { clearTimeout(timer); scratch?.cancel(); scratch = null; show(null); timer = setTimeout(run, 2000); };
+  // Tap the dragon: it chuckles once (Lobby/Chuckle, 780 ms). Extra taps while it laughs are ignored; then neutral + idle timer again.
+  let chuckling = false;
+  const chuckle = (e) => {
+    if (!e.target.closest(".nest .hero")) return false;
+    if (chuckling) return true;
+    clearTimeout(timer); scratch?.cancel(); scratch = null; show(null);
+    chuckling = true; track("lobby_dragon_tap", {});
+    playChuckle(hero, still, () => { chuckling = false; arm(); });
+    return true;
+  };
+  scr.addEventListener("pointerdown", (e) => { if (!chuckle(e)) arm(); }, true);
+  if (M.byId["Lobby/Chuckle/frame_00"]) loadChuckle(); // preload the frames
   arm();
+}
+/** Head scratch (Lobby/scratch_motion.json): starting on the thinking face, fade in the body plate + a separate paw layer drawn in
+ *  the dragon's exact 512×512 rect, animate only the paw (pivot 96,146 of its 192×192 canvas, anchored at each keyframe's point
+ *  in body space, CCW rotation), fade back to the thinking face, then call done(). */
+let CHUCKLE = null;
+function loadChuckle() {
+  if (CHUCKLE) return Promise.resolve(CHUCKLE);
+  return fetch(A("Lobby/Chuckle/frame_00").replace("frame_00.png", "chuckle_motion.json")).then((r) => r.json()).then((mo) => {
+    CHUCKLE = mo; CHUCKLE.imgs = mo.frames.map((f) => { const im = new Image(); im.src = "assets/" + f.path; return im; }); return mo;
+  });
+}
+/** Swap the hero image through the chuckle frames (same 512×512 canvas and rect as dragon_mint, so the feet stay planted). */
+function playChuckle(hero, still, done) {
+  const back = () => { if (hero.isConnected) hero.src = A("Characters/dragon_mint"); done(); };
+  if (!M.byId["Lobby/Chuckle/frame_00"]) return setTimeout(back, 0);
+  if (still) { hero.src = A("Lobby/Chuckle/frame_13"); return setTimeout(back, 700); } // reduced motion: one static happy frame, briefly
+  loadChuckle().then((mo) => {
+    let k = 0;
+    const step = () => {
+      if (!hero.isConnected) return done();
+      if (k >= mo.frames.length) return back();
+      const f = mo.frames[k++]; hero.src = "assets/" + f.path; setTimeout(step, f.duration_ms);
+    };
+    step();
+  }).catch(back);
+}
+let SCRATCH = null;
+function headScratch(hero, done) {
+  const box = $(`<div class="scratch" aria-hidden="true"><img class="sbody" src="${A("Lobby/dragon_think_scratch_body")}" alt=""><img class="spaw" src="${A("Lobby/dragon_think_scratch_paw")}" alt=""></div>`);
+  Object.assign(box.style, { left: hero.offsetLeft + "px", top: hero.offsetTop + "px", width: hero.offsetWidth + "px", height: hero.offsetHeight + "px" });
+  hero.after(box);
+  const paw = box.querySelector(".spaw");
+  let anims = [], cancelled = false, t = null;
+  const go = (mo) => {
+    if (cancelled) return;
+    const [W] = mo.canvas_px, [pw, ph] = mo.paw_size_px, [px, py] = mo.paw_pivot_px, total = mo.keyframes[mo.keyframes.length - 1].time_ms, fade = mo.blend_in_out_ms || 120;
+    Object.assign(paw.style, { width: (pw / W) * 100 + "%", height: (ph / W) * 100 + "%", transformOrigin: `${(px / pw) * 100}% ${(py / ph) * 100}%` });
+    const frames = mo.keyframes.map((k) => ({ offset: k.time_ms / total, left: ((k.anchor_x - px) / W) * 100 + "%", top: ((k.anchor_y - py) / W) * 100 + "%", transform: `rotate(${-k.rotation_deg_counterclockwise}deg) scale(${k.uniform_scale})`, easing: "ease-in-out" }));
+    anims.push(paw.animate(frames, { duration: total, fill: "both" }));
+    anims.push(box.animate([{ opacity: 0 }, { opacity: 1, offset: fade / (total + fade) }, { opacity: 1, offset: total / (total + fade) }, { opacity: 0 }], { duration: total + fade, fill: "both" }));
+    t = setTimeout(() => { box.remove(); if (!cancelled) done(); }, total + fade);
+  };
+  if (SCRATCH) go(SCRATCH);
+  else fetch(A("Lobby/dragon_think_scratch_body").replace("dragon_think_scratch_body.png", "scratch_motion.json")).then((r) => r.json()).then((mo) => { SCRATCH = mo; go(mo); }).catch(() => { box.remove(); if (!cancelled) done(); });
+  return { cancel() { cancelled = true; clearTimeout(t); anims.forEach((a) => a.cancel()); box.remove(); } };
 }
 function renderEvents() {
   const s = screen("events2 bg-glade");

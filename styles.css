@@ -352,3 +352,8 @@ body { display: flex; justify-content: center; align-items: center; }
 /* AR-06: gem confetti, low-motion variant */
 .gemrain.still img { animation: gemfade 3.8s ease-in-out forwards; }
 @keyframes gemfade { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
+/* head scratch layer: same rect as the lobby dragon; only the paw moves */
+.lobby2 .nest .scratch { position: absolute; pointer-events: none; opacity: 0; }
+.lobby2 .nest .scratch .sbody { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lobby2 .nest .scratch .spaw { position: absolute; }
+.lobby2 .nest .hero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
