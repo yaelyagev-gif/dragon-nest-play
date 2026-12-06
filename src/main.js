@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.17-test";
+const BUILD = "0.2.18-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -639,7 +639,7 @@ function paint() {
     if (st === "error" && G.cells[i] === EMPTY) parts.push(`<img class="err-border" src="${A("Board/error_border")}" alt=""><img class="mark err" src="${A("Board/error_x")}" alt="${S.wrongMark}">`);
     if (G.cells[i] === PIECE) {
       if (st === "given" || st === "revealed") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
-      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A("Characters/board_dragon_" + DRAGON(col))}" alt="${S.hatchling}">`);
+      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A(dragonFace(i, col))}" alt="${S.hatchling}">`);
     }
     if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("Board/manual_x")}" alt="${S.crossed}">`);
     if (G.cells[i] === DRAFT) parts.push(`<img class="mark" src="${A("Board/mark_draft")}" alt="${S.draftMark}">`);
@@ -680,6 +680,32 @@ function regionDoneFlash() {
     }
     track("region_complete", { ...levelProps(), region: g, colour: G.colours[g] });
   }
+}
+/** Board reactions (Board/Reactions, same 256×256 canvas as the board dragons): the new dragon smiles for 550 ms;
+ *  on a wrong placement every dragon on the board looks sad for 1 s. Only the image changes; the shadow layer stays. */
+function dragonFace(i, col) {
+  const d = DRAGON(col), now = performance.now();
+  const r = G.react || {};
+  if (r.happy === i && now < r.happyUntil && M.byId[`Board/Reactions/${d}_happy`]) return `Board/Reactions/${d}_happy`;
+  if (now < (r.sadUntil || 0) && M.byId[`Board/Reactions/${d}_sad`]) return `Board/Reactions/${d}_sad`;
+  return "Characters/board_dragon_" + d;
+}
+function refreshFaces() { // swap only the src of dragons already drawn: no rebuild, so the placement bounce isn't replayed
+  if (!G) return;
+  app.querySelectorAll(".cell").forEach((el) => {
+    const i = +el.dataset.i, img = el.querySelector("img.dragon"); if (!img || G.cells[i] !== PIECE) return;
+    const want = A(dragonFace(i, G.colours[G.regions[i]]));
+    if (!img.src.endsWith(want)) img.src = want;
+  });
+}
+function react(kind, i) {
+  const g = G; g.react ||= {};
+  const ms = kind === "happy" ? 550 : 1000;
+  if (kind === "happy") { g.react.happy = i; g.react.happyUntil = performance.now() + ms; }
+  else g.react.sadUntil = performance.now() + ms; // a fresh mistake restarts the sad timer
+  clearTimeout(g.react["t_" + kind]);
+  refreshFaces();
+  g.react["t_" + kind] = setTimeout(() => { if (G === g) refreshFaces(); }, ms + 20); // cancelled implicitly when the level/screen changes
 }
 const placedCount = () => G.cells.reduce((a, v) => a + (v === PIECE ? 1 : 0), 0);
 const secs = () => Math.round((performance.now() - G.start) / 1000);
@@ -744,12 +770,15 @@ function tryPlace(i, how = "player") {
     G.lastPlaceAt = now;
     track("piece_place", { ...levelProps(), correct: true, how, ...timing });
     paint();
-    app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("pop");
+    const pc = app.querySelector(`.cell[data-i="${i}"]`); pc?.classList.add("pop");
+    setTimeout(() => pc?.classList.remove("pop"), 260); // bounce once; later redraws must not replay it
+    react("happy", i);
     if (placedCount() === G.n) win(); else buzz("place");
   } else if (G.num === 1) { // level 1 can't be failed (FTUE v2): error state and a note, no heart lost
     G.errors++; G.meta[i] = "error";
     track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
     paint(); app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("shake");
+    react("sad");
     buzz("wrong"); toast(S.ftueL1Wrong);
   } else {
     // Board Refresh (6 Dec): 3 mistakes allowed per attempt, the 4th fails. Manual X marks never count.
@@ -758,6 +787,7 @@ function tryPlace(i, how = "player") {
     track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
     paint();
     const el = app.querySelector(`.cell[data-i="${i}"]`); el?.classList.add("shake");
+    react("sad");
     if (G.mistakes > MAXM()) fail(); else { buzz("wrong"); toast(G.mistakes === MAXM() ? S.lastMistake : S.notHere); }
   }
 }
