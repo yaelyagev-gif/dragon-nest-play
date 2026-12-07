@@ -11,7 +11,7 @@ import { createHaptics } from "./haptics.js";
 import { createSfx } from "./sfx.js";
 import * as FTU from "./ftue.js";
 
-const BUILD = "0.2.19-test";
+const BUILD = "0.4.0-test";
 const app = document.getElementById("app");
 const HAPTIC = createHaptics({ enabled: () => save?.settings?.haptics !== false });
 const SFX = createSfx({ enabled: () => save?.settings?.sound !== false });
@@ -45,18 +45,19 @@ function levelData(num) {
   const row = LEVELS.levels[Math.min(num, LEVELS.levels.length) - 1];
   const o = Object.fromEntries(LEVELS.fields.map((f, i) => [f, row[i]]));
   o.regions = [...o.regions].map((c) => c.charCodeAt(0) - 97);
-  o.solution = [...o.solution].map(Number);
+  o.solution = [...o.solution].map((c) => parseInt(c, 36)); // base-36 so 11×11 and 12×12 columns (10, 11) fit in one character
   return o;
 }
-const COLORS = ["mint", "violet", "coral", "sky", "gold", "rose", "chestnut"]; // 7 distinct (chestnut added 6 Dec): a 7x7 board never repeats a colour
-// Board Refresh (6 Dec): six high-contrast plain tiles, one per region colour
-const TILE = { mint: "leaf", violet: "crystal", coral: "flame", sky: "ripple", gold: "sun", rose: "cloud", chestnut: "chestnut" };
-const DRAGON = (col) => (col === "chestnut" ? "gold" : col); // six board dragons; the chestnut region shows the gold hatchling
+// Graphics V2 (7 Dec): 16 candy tile colours; every region on an N×N board gets its own colour (boards go up to 12×12).
+const COLORS = ["violet", "gold", "sky", "coral", "leaf", "rose", "navy", "orange", "teal", "lavender", "lime", "blue", "brown", "mint", "blush", "peach"];
+const TILE = Object.fromEntries(COLORS.map((c) => [c, c]));
+const hexRGB = (h) => [1, 3, 5].map((k) => parseInt(h.slice(k, k + 2), 16));
+const PAL = { violet: "#8547D2", lavender: "#C39AF0", rose: "#F172B2", blush: "#F8B8D1", coral: "#F47C74", orange: "#F49A48", gold: "#F6CE46", lime: "#A9DE54", leaf: "#55BD68", mint: "#91E5BA", teal: "#27BBAE", sky: "#55BCEB", blue: "#4176CC", navy: "#454C9F", brown: "#B97442", peach: "#F6B27E" };
+const colDist = (a, b) => { const [r1, g1, b1] = hexRGB(PAL[a]), [r2, g2, b2] = hexRGB(PAL[b]), rm = (r1 + r2) / 2; return Math.sqrt((2 + rm / 256) * (r1 - r2) ** 2 + 4 * (g1 - g2) ** 2 + (2 + (255 - rm) / 256) * (b1 - b2) ** 2); };
 const MAXM = () => ECON.mistakesAllowed ?? 3;
-/** region -> tile colour. Up to 6 regions get distinct colours; bigger boards repeat colours so that
- *  touching regions never share one (the manifest says to repeat tiles), and borders mark every region. */
+/** region -> tile colour. Every region gets a different colour (N ≤ 12 < 16). Regions that touch get the most
+ *  different colours available (largest-degree first, maximise the smallest distance to already-coloured neighbours). */
 function colourRegions(n, regions) {
-  if (n <= COLORS.length) return [...Array(n).keys()].map((g) => COLORS[g]);
   const adj = Array.from({ length: n }, () => new Set());
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
     const g = regions[r * n + c];
@@ -65,13 +66,19 @@ function colourRegions(n, regions) {
       if (rr < n && cc >= 0 && cc < n && regions[rr * n + cc] !== g) { adj[g].add(regions[rr * n + cc]); adj[regions[rr * n + cc]].add(g); }
     }
   }
-  const out = [], used = {};
-  const order = [...Array(n).keys()].sort((a, b) => adj[b].size - adj[a].size);
+  const pool = COLORS.slice(0, Math.min(COLORS.length, Math.max(n + 3, 8)));
+  const out = [], used = new Set();
+  const order = [...Array(n).keys()].sort((a, b) => adj[b].size - adj[a].size || a - b);
   for (const g of order) {
-    const taken = new Set([...adj[g]].map((h) => out[h]).filter(Boolean));
-    const free = COLORS.filter((c) => !taken.has(c)).sort((a, b) => (used[a] || 0) - (used[b] || 0));
-    out[g] = free[0] || COLORS[g % COLORS.length];
-    used[out[g]] = (used[out[g]] || 0) + 1;
+    let best = null, bestD = -1;
+    for (const c of pool) {
+      if (used.has(c)) continue;
+      const nb = [...adj[g]].map((h) => out[h]).filter(Boolean);
+      const d = nb.length ? Math.min(...nb.map((x) => colDist(c, x))) : 999;
+      if (d > bestD) { bestD = d; best = c; }
+    }
+    out[g] = best || COLORS.find((c) => !used.has(c));
+    used.add(out[g]);
   }
   return out;
 }
@@ -601,8 +608,9 @@ function renderGame() {
   head.querySelector(".home").onclick = () => { if (!G.over) track("level_quit", { ...levelProps(), placed: placedCount(), seconds: secs() }); G = null; renderLobby(); };
   s.append(head);
   // Draft (pencil marks) removed at Yael's request, 6 Dec: single tap = ✕, double-tap = dragon, nothing else
-  if (G.num <= 5) s.append($(`<div class="chips" aria-label="Rules">${[["A", S.chipA], ["B", S.chipB], ["C", S.chipC]].map(([k, t]) => `<span class="chip" data-chip="${k}">${t}</span>`).join("")}</div>`));
-  else s.append($(`<div class="prompt">${S.findHatchlings}</div>`));
+  // Guidance (V2): Dragons left + progress bar + a silhouette per colour (faded until found), then the three rule cards
+  s.append($(`<div class="dleft panel"><div class="dl-top"><img class="dl-face" src="${A("V2/Faces/neutral")}" alt=""><span class="dl-label" aria-live="polite"></span><div class="dl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${G.n}"><i></i></div></div><div class="sils" role="list" aria-label="${S.coloursFound}"></div></div>`));
+  s.append($(`<div class="chips rules" aria-label="Rules">${[["B", S.ruleColour, "one_per_color"], ["A", S.ruleRowCol, "one_per_row_column"], ["C", S.ruleTouch, "no_touch"]].map(([k, t, img]) => `<span class="chip" data-chip="${k}"><img class="mini" src="${A("V2/Rules/mini_" + img)}" alt=""><span>${t}</span></span>`).join("")}</div>`));
   const wrap = $(`<div class="boardwrap"><div class="board" role="grid" aria-label="${S.boardLabel(G.n)}"></div></div>`);
   const board = wrap.firstElementChild;
   board.style.gridTemplateColumns = `repeat(${G.n}, 1fr)`;
@@ -622,26 +630,32 @@ function renderGame() {
 function paint() {
   if (!G) return;
   const { n } = G;
+  paintProgress();
   const mx = MAXM(), mk = Math.min(G.mistakes, mx), mist = app.querySelector(".gamehead .mist");
   mist.querySelector(".mlabel").textContent = S.mistakes(mk, mx);
-  mist.querySelector(".mmarks").innerHTML = Array.from({ length: mx }, (_, k) => k < mk ? `<img src="${A("Board/error_x")}" alt="">` : `<span class="slot"></span>`).join("");
+  mist.querySelector(".mmarks").innerHTML = Array.from({ length: mx }, (_, k) => k < mk ? `<img src="${A("V2/Overlays/x_error")}" alt="">` : `<span class="slot"></span>`).join("");
   mist.setAttribute("aria-label", S.mistakesAria(mk, mx));
-  const repeats = new Set(G.colours).size < G.colours.length; // 7x7+ boards reuse colours: keep region borders there
+  const repeats = n >= 9; // dense boards: a thin live border around every region helps reading (all colours are unique)
   app.querySelectorAll(".cell").forEach((el) => {
     const i = +el.dataset.i, r = Math.floor(i / n), c = i % n, g = G.regions[i], col = G.colours[g];
-    const parts = [`<img src="${A("Board/tile_" + TILE[col])}" alt="">`];
+    const parts = [`<img src="${A("V2/Tiles/" + TILE[col])}" alt="">`];
     // region borders: live UI so every region reads clearly, including repeated colours on 7x7+ boards
     const bt = r === 0 || G.regions[i - n] !== g, bb = r === n - 1 || G.regions[i + n] !== g, bl = c === 0 || G.regions[i - 1] !== g, br = c === n - 1 || G.regions[i + 1] !== g;
     const w = Math.max(2, Math.round(app.clientWidth / 240));
     if (repeats) parts.push(`<span class="edge" style="border-width:${bt ? w : 0}px ${br ? w : 0}px ${bb ? w : 0}px ${bl ? w : 0}px"></span>`);
     const st = G.meta[i];
-    if (st === "hint" || st === "selected") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
-    if (st === "error" && G.cells[i] === EMPTY) parts.push(`<img class="err-border" src="${A("Board/error_border")}" alt=""><img class="mark err" src="${A("Board/error_x")}" alt="${S.wrongMark}">`);
-    if (G.cells[i] === PIECE) {
-      if (st === "given" || st === "revealed") parts.push(`<img src="${A("Board/state_" + st)}" alt="">`);
-      parts.push(`<img class="dshadow" src="${A("Board/dragon_contact_shadow")}" alt=""><img class="dragon" src="${A(dragonFace(i, col))}" alt="${S.hatchling}">`);
+    if (st === "hint" || st === "selected") parts.push(`<img class="ov" src="${A("V2/Overlays/selected")}" alt="">`);
+    if (st === "error" && G.cells[i] === EMPTY) {
+      // a wrong guess: the cyan face shows its mistake look for a moment, then a red ✕ stays (never a dragon)
+      const fresh = G.react?.mistakeCell === i && performance.now() < (G.react.mistakeUntil || 0);
+      parts.push(`<img class="ov" src="${A("V2/Overlays/error")}" alt="">`);
+      parts.push(fresh ? `<img class="dragon face" src="${A("V2/Faces/mistake")}" alt="${S.wrongMark}">` : `<img class="mark err" src="${A("V2/Overlays/x_error")}" alt="${S.wrongMark}">`);
     }
-    if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("Board/manual_x")}" alt="${S.crossed}">`);
+    if (G.cells[i] === PIECE) {
+      parts.push(`<img class="ov found" src="${A("V2/Overlays/found")}" alt="">`);
+      parts.push(`<img class="dragon face" src="${A(dragonFace(i, col))}" alt="${S.hatchling}">`);
+    }
+    if (G.cells[i] === CROSS) parts.push(`<img class="mark" src="${A("V2/Overlays/x_white")}" alt="${S.crossed}">`);
     if (G.cells[i] === DRAFT) parts.push(`<img class="mark" src="${A("Board/mark_draft")}" alt="${S.draftMark}">`);
     el.innerHTML = parts.join("");
     el.setAttribute("aria-label", `${S.rowCol(r + 1, c + 1)} ${S.colourName[col]}${G.cells[i] === PIECE ? ", " + S.hatchling : G.cells[i] === CROSS ? ", " + S.crossed : ""}`);
@@ -681,20 +695,37 @@ function regionDoneFlash() {
     track("region_complete", { ...levelProps(), region: g, colour: G.colours[g] });
   }
 }
-/** Board reactions (Board/Reactions, same 256×256 canvas as the board dragons): the new dragon smiles for 550 ms;
- *  on a wrong placement every dragon on the board looks sad for 1 s. Only the image changes; the shadow layer stays. */
-function dragonFace(i, col) {
-  const d = DRAGON(col), now = performance.now();
-  const r = G.react || {};
-  if (r.happy === i && now < r.happyUntil && M.byId[`Board/Reactions/${d}_happy`]) return `Board/Reactions/${d}_happy`;
-  if (now < (r.sadUntil || 0) && M.byId[`Board/Reactions/${d}_sad`]) return `Board/Reactions/${d}_sad`;
-  return "Characters/board_dragon_" + d;
+/** Dragons left + one silhouette per colour: faded silhouette while that colour's dragon is missing,
+ *  the cyan face with a dot of that colour once it is found. */
+function paintProgress() {
+  const box = app.querySelector(".dleft"); if (!box) return;
+  const n = G.n, found = new Set();
+  for (let i = 0; i < n * n; i++) if (G.cells[i] === PIECE) found.add(G.regions[i]);
+  const left = n - found.size;
+  box.querySelector(".dl-label").innerHTML = left ? `${S.dragonsLeft} <b>${left}</b>` : S.allFound;
+  const bar = box.querySelector(".dl-bar"); bar.querySelector("i").style.width = (found.size / n) * 100 + "%"; bar.setAttribute("aria-valuenow", found.size);
+  const sils = box.querySelector(".sils");
+  const key = [...found].sort().join(",") + "|" + n;
+  if (sils.dataset.key === key) return;
+  const fresh = sils.dataset.key != null ? [...found].filter((g) => !sils.dataset.key.split("|")[0].split(",").includes(String(g))) : [];
+  sils.dataset.key = key;
+  sils.innerHTML = G.colours.map((col, g) => found.has(g)
+    ? `<span class="sil got${fresh.includes(g) ? " fresh" : ""}" role="listitem" aria-label="${S.colourName[col] || col} ${S.found}"><img src="${A("V2/Faces/neutral")}" alt=""><i style="background:${PAL[col]}"></i></span>`
+    : `<span class="sil" role="listitem" aria-label="${S.colourName[col] || col} ${S.missing}"><img src="${A("V2/Silhouettes/" + col)}" alt=""></span>`).join("");
 }
-function refreshFaces() { // swap only the src of dragons already drawn: no rebuild, so the placement bounce isn't replayed
+/** Board reactions with the one cyan dragon face (V2/Faces): a found dragon is delighted for 550 ms, then neutral;
+ *  on a mistake every dragon on the board looks sad for 1 s and the attempted tile shows the mistake face, then a red ✕. */
+function dragonFace(i) {
+  const now = performance.now(), r = G.react || {};
+  if (r.happy === i && now < r.happyUntil) return "V2/Faces/delighted";
+  if (now < (r.sadUntil || 0)) return "V2/Faces/sad";
+  return "V2/Faces/neutral";
+}
+function refreshFaces() { // swap only the src: no rebuild, so the placement bounce isn't replayed
   if (!G) return;
   app.querySelectorAll(".cell").forEach((el) => {
     const i = +el.dataset.i, img = el.querySelector("img.dragon"); if (!img || G.cells[i] !== PIECE) return;
-    const want = A(dragonFace(i, G.colours[G.regions[i]]));
+    const want = A(dragonFace(i));
     if (!img.src.endsWith(want)) img.src = want;
   });
 }
@@ -702,10 +733,10 @@ function react(kind, i) {
   const g = G; g.react ||= {};
   const ms = kind === "happy" ? 550 : 1000;
   if (kind === "happy") { g.react.happy = i; g.react.happyUntil = performance.now() + ms; }
-  else g.react.sadUntil = performance.now() + ms; // a fresh mistake restarts the sad timer
+  else { g.react.sadUntil = performance.now() + ms; if (i != null) { g.react.mistakeCell = i; g.react.mistakeUntil = performance.now() + 650; setTimeout(() => { if (G === g && !g.over) paint(); }, 680); } }
   clearTimeout(g.react["t_" + kind]);
   refreshFaces();
-  g.react["t_" + kind] = setTimeout(() => { if (G === g) refreshFaces(); }, ms + 20); // cancelled implicitly when the level/screen changes
+  g.react["t_" + kind] = setTimeout(() => { if (G === g) refreshFaces(); }, ms + 20);
 }
 const placedCount = () => G.cells.reduce((a, v) => a + (v === PIECE ? 1 : 0), 0);
 const secs = () => Math.round((performance.now() - G.start) / 1000);
@@ -773,24 +804,47 @@ function tryPlace(i, how = "player") {
     const pc = app.querySelector(`.cell[data-i="${i}"]`); pc?.classList.add("pop");
     setTimeout(() => pc?.classList.remove("pop"), 260); // bounce once; later redraws must not replay it
     react("happy", i);
-    if (placedCount() === G.n) win(); else buzz("place");
+    if (placedCount() === G.n) win(); else { buzz("place"); maybePraise(i); }
   } else if (G.num === 1) { // level 1 can't be failed (FTUE v2): error state and a note, no heart lost
     G.errors++; G.meta[i] = "error";
     track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
+    G.react ||= {}; G.react.mistakeCell = i; G.react.mistakeUntil = performance.now() + 650;
     paint(); app.querySelector(`.cell[data-i="${i}"]`)?.classList.add("shake");
-    react("sad");
-    buzz("wrong"); toast(S.ftueL1Wrong);
+    react("sad", i);
+    buzz("wrong"); floatWord("oops", i); announce(S.ftueL1Wrong);
   } else {
     // Board Refresh (6 Dec): 3 mistakes allowed per attempt, the 4th fails. Manual X marks never count.
     G.mistakes++; G.errors++;
     G.meta[i] = "error"; // red X error feedback on the attempted cell; it is not a saved manual mark
     track("piece_place", { ...levelProps(), correct: false, how, mistakes: G.mistakes, ...timing });
+    G.react ||= {}; G.react.mistakeCell = i; G.react.mistakeUntil = performance.now() + 650;
     paint();
     const el = app.querySelector(`.cell[data-i="${i}"]`); el?.classList.add("shake");
-    react("sad");
-    if (G.mistakes > MAXM()) fail(); else { buzz("wrong"); toast(G.mistakes === MAXM() ? S.lastMistake : S.notHere); }
+    react("sad", i);
+    if (G.mistakes > MAXM()) fail(); else { buzz("wrong"); floatWord(G.mistakes === MAXM() ? "try_again" : "oops", i); if (G.mistakes === MAXM()) toast(S.lastMistake); else announce(S.notHere); }
   }
 }
+
+/** Floating feedback words (V2/Feedback): non-blocking, rise and fade in ~800 ms over the tile. */
+const PRAISE = ["amazing", "brilliant", "excellent", "great", "perfect", "outstanding"];
+function floatWord(word, i) {
+  const board = app.querySelector(".board"), cell = board?.querySelector(`.cell[data-i="${i}"]`); if (!board || !cell) return;
+  board.querySelectorAll(".fword").forEach((e) => e.remove());
+  const img = document.createElement("img"); img.className = "fword"; img.alt = ""; img.setAttribute("aria-hidden", "true");
+  img.src = A("V2/Feedback/" + word);
+  const W = board.clientWidth, w = Math.min(W * 0.62, 340);
+  const cx = cell.offsetLeft + cell.offsetWidth / 2;
+  Object.assign(img.style, { width: w + "px", left: Math.max(0, Math.min(W - w, cx - w / 2)) + "px", top: Math.max(0, cell.offsetTop - w * 0.32) + "px" });
+  board.append(img); setTimeout(() => img.remove(), 950);
+}
+/** Praise now and then, not on every tap: the first dragon, then roughly every other one, never the same word twice running. */
+function maybePraise(i) {
+  G.praiseN = (G.praiseN || 0) + 1;
+  if (G.praiseN !== 1 && G.praiseN % 2 === 0) return;
+  let w; do { w = PRAISE[Math.floor(Math.random() * PRAISE.length)]; } while (w === G.lastPraise && PRAISE.length > 1);
+  G.lastPraise = w; floatWord(w, i);
+}
+function announce(text) { let el = document.getElementById("sr-live"); if (!el) { el = $(`<div id="sr-live" class="sr" aria-live="polite"></div>`); document.body.append(el); } el.textContent = ""; setTimeout(() => (el.textContent = text), 30); }
 
 // ---------------------------------------------------------------- boosters
 function payFor(k) {
@@ -1097,7 +1151,7 @@ function ftDecorate() {
   let glow = [];
   if (FT?.locked) glow = FT.kind === "mark" ? FT.targets.filter((i) => G.cells[i] === EMPTY) : FT.kind === "place" ? FT.targets.filter((i) => G.cells[i] !== PIECE) : FT.targets;
   else if (G.nudge) glow = G.nudge.filter((i) => G.cells[i] === EMPTY);
-  for (const i of glow) app.querySelector(`.cell[data-i="${i}"]`)?.insertAdjacentHTML("beforeend", `<img class="ft-glow" src="${A("Board/state_hint")}" alt="">`);
+  for (const i of glow) app.querySelector(`.cell[data-i="${i}"]`)?.insertAdjacentHTML("beforeend", `<img class="ft-glow" src="${A("V2/Overlays/selected")}" alt="">`);
   if (!glow.length || (FT?.locked && FT.kind === "intro")) return;
   const at = (i) => { const c = board.querySelector(`.cell[data-i="${i}"]`); return { x: c.offsetLeft + c.offsetWidth / 2, y: c.offsetTop + c.offsetHeight / 2, w: c.offsetWidth }; };
   const first = at(glow[0]);

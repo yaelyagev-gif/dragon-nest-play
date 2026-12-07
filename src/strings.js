@@ -99,3 +99,11 @@ Object.assign(S, {
   winTitles: ["Congrats!", "Amazing!", "Brilliant!", "Wonderful!", "You did it!"],
   continueBtn: "Continue", happyDragon: "A happy baby dragon cheering",
 });
+
+// Graphics V2 guidance (7 Dec)
+Object.assign(S, {
+  dragonsLeft: "Dragons left", allFound: "All dragons found!", coloursFound: "Dragons by colour", found: "found", missing: "missing",
+  ruleColour: "1 per colour", ruleRowCol: "1 per row & column", ruleTouch: "Can't touch",
+  chipA: "1 per row & column", chipB: "1 per colour", chipC: "Can't touch",
+});
+Object.assign(S.colourName, { lavender: "lavender", blush: "blush", orange: "orange", lime: "lime", leaf: "leaf green", teal: "teal", blue: "blue", navy: "navy", brown: "brown", peach: "peach" });

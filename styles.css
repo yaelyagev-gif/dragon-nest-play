@@ -359,3 +359,47 @@ body { display: flex; justify-content: center; align-items: center; }
 .lobby2 .nest .hero { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 /* lobby logo: Lilac Gold (7 Dec) in the same box as the previous wordmark (440 × 190), scaled proportionally */
 .lobby2 .wordmark { height: calc(190 * var(--u)); object-fit: contain; }
+
+/* ================= Graphics V2 board (7 Dec) ================= */
+.cell > img.ov { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cell > img.ov.found { opacity: .95; }
+.cell > img.face { position: absolute; inset: -14%; width: 128%; height: 128%; object-fit: contain; transform-origin: 50% 70%; pointer-events: none; }
+.cell.pop > img.face { animation: dbounce .18s ease-out; }
+.cell > img.mark { inset: 14%; width: 72%; height: 72%; }
+.cell > img.mark.err { inset: 14%; width: 72%; height: 72%; }
+.board .fword { position: absolute; z-index: 8; pointer-events: none; height: auto; animation: fword .9s cubic-bezier(.2,.9,.3,1) forwards; filter: drop-shadow(0 4px 8px rgba(40,20,70,.35)); }
+@keyframes fword { 0% { opacity: 0; transform: translateY(18%) scale(.6); } 18% { opacity: 1; transform: translateY(0) scale(1.06); } 30% { transform: translateY(-4%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translateY(-38%) scale(1); } }
+@media (prefers-reduced-motion: reduce) { .board .fword { animation: fwordstill .9s linear forwards; } }
+.reduced .board .fword { animation: fwordstill .9s linear forwards; }
+@keyframes fwordstill { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.cell .edge { inset: 0; z-index: 2; border-color: rgba(34, 14, 60, .85); border-radius: calc(5 * var(--u)); } /* 9+ boards: the line sits on the tile edge, where it shows (the gap is already dark) */
+
+/* ---- V2 game screen layout: header, Dragons left + silhouettes, rule cards, board, tray ---- */
+.gamehead { top: calc(var(--safe-t) + 22 * var(--u)); height: calc(100 * var(--u)); }
+.gamehead .lvlname { font-size: calc(40 * var(--u)); }
+.dleft { position: absolute; top: calc(var(--safe-t) + 130 * var(--u)); left: calc(30 * var(--u)); right: calc(30 * var(--u)); height: calc(112 * var(--u)); padding: calc(8 * var(--u)) calc(20 * var(--u)); display: flex; flex-direction: column; justify-content: center; gap: calc(6 * var(--u)); z-index: 4; }
+.dl-top { display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.dl-face { width: calc(46 * var(--u)); height: calc(46 * var(--u)); object-fit: contain; transform: scale(1.35); }
+.dl-label { font-size: calc(26 * var(--u)); font-weight: 800; color: var(--ink); white-space: nowrap; }
+.dl-label b { color: #7a3fa0; font-size: calc(30 * var(--u)); }
+.dl-bar { flex: 1; height: calc(18 * var(--u)); border-radius: 99px; background: #e6dcf2; box-shadow: inset 0 calc(2 * var(--u)) calc(3 * var(--u)) rgba(60,30,90,.25); overflow: hidden; }
+.dl-bar i { display: block; height: 100%; width: 0; border-radius: 99px; background: linear-gradient(#ffd75e, #f2a516); transition: width .35s ease-out; }
+.sils { display: flex; justify-content: center; gap: calc(4 * var(--u)); flex-wrap: nowrap; }
+.sil { position: relative; width: calc(46 * var(--u)); height: calc(42 * var(--u)); flex: 0 1 calc(46 * var(--u)); }
+.sil img { position: absolute; inset: -18%; width: 136%; height: 136%; object-fit: contain; }
+.sil:not(.got) img { opacity: .5; filter: saturate(.85); }
+.sil.got i { position: absolute; right: 0; bottom: 0; width: calc(14 * var(--u)); height: calc(14 * var(--u)); border-radius: 50%; border: calc(2 * var(--u)) solid #fff; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.sil.fresh img { animation: silgot .5s cubic-bezier(.3,1.6,.5,1); }
+@keyframes silgot { 0% { transform: scale(.4); } 100% { transform: scale(1); } }
+.game .chips.rules { top: calc(var(--safe-t) + 250 * var(--u)); gap: calc(8 * var(--u)); }
+.chips.rules .chip { display: flex; align-items: center; gap: calc(8 * var(--u)); padding: calc(6 * var(--u)) calc(8 * var(--u)); text-align: left; font-size: calc(19 * var(--u)); line-height: 1.1; }
+.chips.rules .chip .mini { width: calc(52 * var(--u)); height: calc(52 * var(--u)); border-radius: calc(8 * var(--u)); flex: none; }
+.game .boardwrap { top: calc(var(--safe-t) + 330 * var(--u)); left: calc(40 * var(--u)); width: calc(640 * var(--u)); height: calc(640 * var(--u)); }
+.tray { top: calc(var(--safe-t) + 986 * var(--u)); }
+.tray button img.icon { width: calc(112 * var(--u)); }
+.coach.l2 { top: calc(var(--safe-t) + 1150 * var(--u)); }
+@media (prefers-reduced-motion: reduce) { .sil.fresh img, .dl-bar i { animation: none; transition: none; } }
+.sil { width: calc(52 * var(--u)); height: calc(46 * var(--u)); flex-basis: calc(52 * var(--u)); }
+.sil:not(.got) img { opacity: .62; }
+.chips.rules .chip { font-size: calc(21 * var(--u)); }
+.chips.rules .chip .mini { width: calc(56 * var(--u)); height: calc(56 * var(--u)); }
