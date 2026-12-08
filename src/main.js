@@ -209,6 +209,9 @@ async function boot() {
   [M, ECON, LIVE, LEVELS] = await Promise.all(["assets/manifest.json", "config/economy.json", "config/liveops.json", "data/levels.json"].map((u) => fetch(u).then((r) => r.json())));
   M.byId = Object.fromEntries(M.assets.map((a) => [a.id, a]));
   save = migrate(loadSave());
+  // test builds only: a link ending in #level-20 opens on level 20 (applied once per link, so later progress is kept)
+  const jumpTo = save.settings.testTools && /^#level-(\d+)$/.exec(location.hash);
+  if (jumpTo && save.lastJump !== location.hash) { const v = +jumpTo[1]; if (v >= 1 && v <= LEVELS.levels.length) { save.level = v; save.lastJump = location.hash; save.seenTips.ftue = "done"; save.seenTips.ftueL2 = true; persist(); } }
   settleLives();
   track = createAnalytics({ build: BUILD, getSave: () => save });
   billing = createBilling({ econ: ECON });
@@ -570,7 +573,10 @@ function openSettings() {
     opt("unlockAll", S.unlockAll);
     box.append(button(S.addTestCoins, "alt wide", () => { addCoins(5000, "test_grant"); refreshCoins(); }));
     box.append(button(S.refillLives, "alt wide", () => { save.lives = LIVES.fresh(LC()); persist(); refreshLives(); }));
-    box.append(button(S.jumpLevel, "alt wide", () => { const v = parseInt(prompt(S.jumpPrompt, save.level), 10); if (v >= 1 && v <= LEVELS.levels.length) { save.level = v; persist(); checkHatchlings(); renderLobby(); app.querySelector(".scrim")?.remove(); } }));
+    // jump to a level with an inline field (prompt() is blocked inside claude.ai artifacts)
+    const jump = $(`<label class="opt">${S.jumpLevel}<input type="number" min="1" max="${LEVELS.levels.length}" value="${save.level}" style="width:30%;font:inherit;text-align:center"></label>`);
+    const go = button("Go", "alt wide", () => { const v = parseInt(jump.querySelector("input").value, 10); if (v >= 1 && v <= LEVELS.levels.length) { save.level = v; persist(); checkHatchlings(); renderLobby(); app.querySelector(".scrim")?.remove(); } });
+    box.append(jump, go);
     box.append(button(S.resetProgress, "alt wide", () => { if (confirm(S.resetConfirm)) { localStorage.removeItem(SAVE_KEY); location.reload(); } }));
   }
   modal(box);
