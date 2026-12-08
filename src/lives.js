@@ -1,9 +1,9 @@
-// Lives (Yael, 6 Dec): hard cap 10, one life back every 10 minutes.
+// Lives: hard cap 5 (Yael, 8 Dec), one life back every 10 minutes. The cap comes from config/economy.json.
 // State { count, nextAt } is saved, so the countdown carries on while the app is closed.
 //  - Below the cap: nextAt is when the next life arrives.
 //  - At the cap: no timer (nextAt null).
 //  - Spending a life from full starts a fresh 10-minute countdown.
-// Assumption (to confirm): failing a puzzle (running out of its 3 hearts) spends one life;
+// Every failed attempt (the 4th mistake) spends one life, always, on every level (Yael, 8 Dec);
 // starting a puzzle needs at least one life. Quitting and winning cost nothing.
 
 export function fresh(cfg) { return { count: cfg.max, nextAt: null }; }

@@ -2,7 +2,7 @@
 export const S = {
   tabShop: "Shop", tabLobby: "Lobby", comingSoon: "Coming Soon", getCoins: "Get Coins", profileAndSettings: "Profile and settings",
   lives: "Lives", livesFull: "Full", livesFullBody: "Your lives are full.", livesNext: (m) => `Next life in`, livesRule: (max, m) => `You get one life back every ${m} minutes, up to ${max}. Losing a puzzle uses one life.`,
-  restoreLife: (c) => `Restore 1 life · ${c} Coins`, buyLives: (n, c) => `Buy ${n} lives · ${c} Coins`, livesNoRoom: "That would go over 10 lives.", noLivesTitle: "No lives left", refillLives: "Refill lives (test)",
+  restoreLife: (c) => `Restore 1 life · ${c} Coins`, buyLives: (n, c) => `Buy ${n} lives · ${c} Coins`, livesNoRoom: "That would go over your lives limit.", noLivesTitle: "No lives left", refillLives: "Refill lives (test)",
   outOfHearts: "Out of hearts", lifeSpent: (n, max) => `This puzzle used one life. ${n}/${max} left.`, retry: "Retry",
   giftN: (n) => `Gift ${n}`, giftWon: (k, n) => `Daily Wins gift ${k} of ${n}!`, giftTapToOpen: "You earned a gift. Tap to open it.", openGift: "Open gift", giftInside: "Here's what was inside:", collect: "Collect", dwHidden: "Each gift is a surprise until you win it. New gifts arrive at every reset.",
   theNest: "The Nest", events: "Events", tabNest: "Nest", tabEvents: "Events", tabStore: "Store", settings: "Settings", close: "Close", home: "Home",

@@ -102,14 +102,14 @@
     "collection": 1
   },
   "lives": {
-    "max": 10,
+    "max": 5,
     "refillMinutes": 10,
     "spentOn": "level_fail (confirmed by Yael, 6 Dec)",
-    "note": "Hard cap 10; +1 every 10 min; countdown saved across app closes; spending from full starts a fresh 10-min countdown (Yael, 6 Dec). Assumption to confirm: a failed puzzle spends 1 life; starting needs 1.",
+    "note": "Hard cap 5 (Yael, 8 Dec; was 10); +1 every 10 min; countdown saved across app closes; spending from full starts a fresh 10-min countdown (Yael, 6 Dec). Every failed attempt costs 1 life, always, no free fails (Yael, 8 Dec); starting needs 1.",
     "bundle": {
       "lives": 5,
       "cost": 1000,
-      "note": "Buy 5 lives for 1,000 Coins (5 x the fixed 200 Restore Life price, no discount). Offered when all 5 fit under the cap of 10. Yael, 6 Dec."
+      "note": "Buy 5 lives for 1,000 Coins (5 x the fixed 200 Restore Life price, no discount). Offered when all 5 fit under the cap of 5, i.e. at 0 lives. Yael, 6 Dec."
     }
   },
   "mistakesAllowed": 3,
